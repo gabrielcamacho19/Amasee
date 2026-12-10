@@ -39,6 +39,9 @@ jobs:
 
       - name: Compilar (Vite)
         run: npm run build
+        env:
+          # URL pública del backend (variable del repo). Vacío = fallback local del front.
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
 
       - name: Configurar Pages
         uses: actions/configure-pages@v5

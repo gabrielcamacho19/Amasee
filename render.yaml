@@ -1,0 +1,30 @@
+# Blueprint de Render: despliega el backend (API) desde este repo.
+# Uso: render.com → New → Blueprint → selecciona gabrielcamacho19/Amasee.
+# La base SQLite vive en /app/server/data; en el plan gratuito el disco es
+# efímero (los datos se reinician al redesplegar — válido para la demo).
+# Para persistencia real, activa un disco en el plan de pago:
+#   disks:
+#     - name: amasee-data
+#       mountPath: /app/server/data
+#       sizeGB: 1
+services:
+  - type: web
+    name: amasee-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_ORIGIN
+        value: https://amasee.is-pro.dev,https://gabrielcamacho19.github.io
+      - key: PAYMENT_PROVIDER
+        value: mock
+      - key: FREE_SHIPPING_ABOVE
+        value: "120000"
+      - key: SHIPPING_COST
+        value: "12000"
+      - key: ADMIN_TOKEN
+        sync: false

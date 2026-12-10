@@ -1,0 +1,20 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: amasee-api
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "4000"
+      FRONTEND_ORIGIN: "https://amasee.is-pro.dev,http://localhost:5173,http://127.0.0.1:5173"
+    volumes:
+      - amasee-data:/app/server/data
+
+volumes:
+  amasee-data:
