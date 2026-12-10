@@ -203,6 +203,7 @@ rebote del contador del carrito al aterrizar el producto.
 
 - **Automático:** con `prefers-reduced-motion` ya se desactivan Lenis, el pin del ritual, el preloader,
   el cursor y las marquesinas (CSS en `src/index.css`).
+- **En la web:** el botón **«Efectos»** de la navbar fuerza el movimiento completo aunque el sistema pida reducido (y viceversa); se guarda en `localStorage` (`amasee-motion-pref`) y prevalece sobre `prefers-reduced-motion`.
 - **Manual:** en `src/App.tsx` elimina el efecto de Lenis y/o los componentes `<CursorFollower />` y
   `<RouteVeil />`; en `src/pages/Home.tsx` sustituye el `lazy(() => import('../components/RealisticRitual'))`
   por el fallback estático. GSAP dejará de descargarse por completo en ese caso.
