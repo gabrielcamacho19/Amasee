@@ -44,12 +44,12 @@ export const systemPrefersReducedMotion = (): boolean =>
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export const prefersReducedMotion = (): boolean => {
-  const pref = getMotionPreference();
-  if (pref === 'full') return false;
-  if (pref === 'reduced') return true;
-  return systemPrefersReducedMotion();
-};
+/**
+ * Decisión del proyecto: los efectos van SIEMPRE activos (portafolio).
+ * Se ignora el ajuste del sistema y cualquier preferencia guardada;
+ * `main.tsx` fija `data-motion="full"` para que el CSS tampoco los apague.
+ */
+export const prefersReducedMotion = (): boolean => false;
 
 /** Hook reactivo: true si el usuario pidió (o su sistema impone) movimiento reducido. */
 export function usePrefersReducedMotion(): boolean {

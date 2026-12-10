@@ -1,6 +1,5 @@
 import { Coffee, Facebook, Instagram, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import Reveal from './Reveal';
-import { SteamRiser } from './CoffeeFx';
 import { site, whatsappLink } from '../config/site';
 import { navigate, routes } from '../lib/router';
 
@@ -75,8 +74,7 @@ export default function Footer() {
 
       {/* Wordmark gigante de cierre */}
       <Reveal>
-        <div className="relative select-none px-4" aria-hidden>
-          <SteamRiser className="absolute left-1/2 top-2 -translate-x-1/2" count={4} />
+        <div className="select-none px-4" aria-hidden>
           <p className="text-center font-display text-[21vw] font-semibold leading-[0.78] tracking-tight text-cream/[0.13] lg:text-[19rem]">
             Amasee<span className="text-gold/40">.</span>
           </p>

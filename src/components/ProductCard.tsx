@@ -95,7 +95,7 @@ export default function ProductCard({ product, large = false }: { product: Produ
           className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full"
         />
         {(product.badge || product.isNew) && (
-          <span className="absolute left-4 top-5 rounded-full bg-cream/95 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-forest-900 shadow-sm">
+          <span className="absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-full bg-cream/95 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-forest-900 shadow-md ring-1 ring-forest-900/10">
             {product.badge ?? 'Nuevo'}
             {product.isNew && product.badge ? ' · Nuevo' : ''}
           </span>
@@ -103,7 +103,7 @@ export default function ProductCard({ product, large = false }: { product: Produ
         {/* Notas de cata: aparecen en hover / foco de teclado */}
         <SteamRiser
           count={2}
-          className="absolute bottom-5 right-6 opacity-0 transition-opacity duration-700 group-hover:opacity-100 group-focus-within:opacity-100"
+          className="absolute bottom-16 right-6 opacity-0 transition-opacity duration-700 group-hover:opacity-100 group-focus-within:opacity-100"
         />
         <span className="absolute inset-x-4 bottom-4 flex translate-y-3 flex-wrap gap-1.5 opacity-0 transition-all duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100">
           {product.notes.map((n) => (
@@ -115,7 +115,7 @@ export default function ProductCard({ product, large = false }: { product: Produ
       </button>
 
       <div className="flex flex-1 flex-col border-b border-forest-900/15 pb-5 pt-4">
-        <p className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-[0.22em] text-terracotta">
+        <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-terracotta">
           <span>Garzón, Huila</span>
           <span className="text-cocoa-500">{product.roast}</span>
         </p>

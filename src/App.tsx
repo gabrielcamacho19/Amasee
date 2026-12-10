@@ -3,7 +3,6 @@ import Lenis from 'lenis';
 import { ArrowLeft, Coffee } from 'lucide-react';
 import CartDrawer from './components/CartDrawer';
 import ChatWidget from './components/ChatWidget';
-import CursorFollower from './components/CursorFollower';
 import FlyLayer from './components/FlyLayer';
 import Footer from './components/Footer';
 import Navbar from './components/Navbar';
@@ -148,7 +147,6 @@ export default function App() {
         </a>
         <Preloader />
         <RouteVeil routeKey={routeKey} />
-        <CursorFollower />
         <FlyLayer />
         <Navbar route={route} />
         <div id="contenido" className="flex-1">
