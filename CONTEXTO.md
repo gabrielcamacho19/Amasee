@@ -440,3 +440,16 @@ Marketing verificado: quiz completo (recomendación con rating/precio), club con
 deduplicación, cupón inválido rechazado (422), cupón válido aplicado en UI y servidor (orden
 `AMA-2026-3678` $69.600 = $64.000 − $6.400 + $12.000 envío).
 Nota: al probar desde `127.0.0.1:5173` el CORS debe incluir ese origen (ya incluido por defecto).
+
+**Despliegue en internet (implementado):** front en **GitHub Pages** vía Actions
+(`.github/workflows/pages.yml`, con clonación manual SHA-256 porque `actions/checkout` aún no soporta
+ese formato) y dominio personalizado **`amasee.is-pro.dev`** ya fijado en Pages (el antiguo registro
+`is-cool.me` migró a `is-pro.dev` vía dashboard https://dash.is-pro.dev: subdominio `amasee`, CNAME →
+`gabrielcamacho19.github.io`, proxy off; pendiente de aprobación del mantenedor para que el DNS exista).
+Backend **Dockerizado**: `Dockerfile` (node:24-alpine, volumen `/app/server/data`, healthcheck),
+`docker-compose.yml` (servicio `api`, volumen `amasee-data`) y `render.yaml` (blueprint de Render).
+Verificado localmente con Docker: imagen construida, contenedor sano, orden con cupón creada
+(`AMA-2026-1921` $69.600) y **persistencia de datos tras `compose down/up`** (orden `AMA-2026-2821`
+recuperada). Para conectar el sitio público con el backend en la nube: desplegar con el blueprint de
+Render y fijar la variable de repo `VITE_API_URL` (el workflow de Pages la inyecta al compilar);
+sin ella, el front público usa sus respaldos locales de demo.

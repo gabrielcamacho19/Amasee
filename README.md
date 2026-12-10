@@ -249,6 +249,38 @@ CORS por lista de orígenes, rate-limit por IP en endpoints sensibles, límite d
 `nosniff`/frame-deny. Variables completas en `.env.example`. **Ojo:** `server/data/products.json` es un
 espejo del catálogo del front (`src/data/products.ts`); si cambias precios/productos, actualiza ambos.
 
+### Despliegue del backend en la nube (Docker)
+
+El API está empaquetado para correr en cualquier nube con Docker (`Dockerfile` + volumen para la SQLite):
+
+```bash
+docker compose up -d --build   # API en http://localhost:4000, BD en el volumen amasee-data
+docker compose down            # detiene (los datos quedan en el volumen)
+docker compose down -v         # detiene y BORRA los datos
+```
+
+**En Render (recomendado para esta demo):** render.com → *New → Blueprint* → selecciona este repo;
+Render lee `render.yaml` (servicio Docker `amasee-api`, healthcheck `/api/health`) y te pide el
+`ADMIN_TOKEN`. Al terminar te dará una URL `https://amasee-api-xxxx.onrender.com`. Luego conecta el
+front con esa URL como **variable del repo**:
+
+```powershell
+gh variable set VITE_API_URL --repo gabrielcamacho19/Amasee --body "https://amasee-api-xxxx.onrender.com"
+```
+
+El workflow de Pages ya lee esa variable al compilar: con ella, el chat, el checkout y el newsletter
+del sitio público apuntan al backend real por HTTPS (CORS: el origen `https://amasee.is-pro.dev`
+ya está en `render.yaml`). Sin la variable, el sitio público opera con el respaldo local de demo.
+
+> Persistencia en la nube: el plan gratuito de Render usa disco efímero (la SQLite se reinicia al
+> redesplegar). Para datos permanentes, agrega un disco montado en `/app/server/data` (ver comentario en `render.yaml`)
+> o migra a Postgres/Turso. En local, el volumen `amasee-data` de Compose sí persiste entre reinicios.
+
+**Dominio público:** el front vive en GitHub Pages con dominio personalizado **`amasee.is-pro.dev`**
+(registro gratuito en https://dash.is-pro.dev — el antiguo `is-cool.me` migró a `is-pro.dev`):
+subdominio `amasee`, tipo **CNAME** → `gabrielcamacho19.github.io`, proxy **desactivado**.
+URL de respaldo del despliegue: https://gabrielcamacho19.github.io/Amasee/
+
 ## 🔮 Mejoras futuras (roadmap)
 
 1. **Pasarela de pago real** — Wompi, Mercado Pago, Bold, PayU o Stripe (el checkout ya está
