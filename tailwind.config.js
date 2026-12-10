@@ -64,6 +64,10 @@ export default {
           to: { opacity: '1', transform: 'translateY(0)' },
         },
         preloadLine: { from: { transform: 'scaleX(0)' }, to: { transform: 'scaleX(1)' } },
+        beanFloat: {
+          '0%,100%': { transform: 'translateY(0) rotate(0deg)' },
+          '50%': { transform: 'translateY(-12px) rotate(10deg)' },
+        },
       },
       animation: {
         floaty: 'floaty 6s ease-in-out infinite',
@@ -74,6 +78,7 @@ export default {
         steamRise: 'steamRise 3.2s ease-in-out infinite',
         preloadLetter: 'preloadLetter .7s cubic-bezier(.22,1,.36,1) both',
         preloadLine: 'preloadLine 1s cubic-bezier(.22,1,.36,1) .25s both',
+        beanFloat: 'beanFloat 7s ease-in-out infinite',
       },
     },
   },

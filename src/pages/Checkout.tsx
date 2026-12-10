@@ -10,6 +10,7 @@ import {
   Smartphone,
   Trash2,
 } from 'lucide-react';
+import { SteamRiser } from '../components/CoffeeFx';
 import Reveal from '../components/Reveal';
 import { formatCOP, shipping } from '../config/site';
 import { createOrder } from '../lib/api';
@@ -182,8 +183,9 @@ export default function Checkout() {
     return (
       <main className="mx-auto max-w-3xl px-4 pb-24 pt-36 text-center sm:px-6">
         <Reveal>
-          <span className="mx-auto grid h-24 w-24 place-items-center rounded-full bg-forest-900 text-gold shadow-lift">
+          <span className="relative mx-auto grid h-24 w-24 place-items-center rounded-full bg-forest-900 text-gold shadow-lift">
             <CheckCircle2 size={52} aria-hidden />
+            <SteamRiser className="absolute -top-9 left-1/2 -translate-x-1/2" count={2} />
           </span>
           <h1 className="mt-6 font-display text-4xl font-semibold text-forest-900 sm:text-5xl">
             {order.pending ? '¡Pedido creado!' : '¡Pedido confirmado!'}

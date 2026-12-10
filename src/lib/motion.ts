@@ -13,22 +13,58 @@ export const motion = {
   },
 };
 
-export const prefersReducedMotion = (): boolean =>
+const STORAGE_KEY = 'amasee-motion-pref';
+export type MotionPreference = 'full' | 'reduced' | 'auto';
+
+/**
+ * Preferencia de movimiento elegida por el usuario con el toggle
+ * «Efectos» de la navbar. Gana sobre el ajuste del sistema:
+ * 'full' fuerza las animaciones; 'reduced' las apaga; 'auto' sigue al SO.
+ */
+export function getMotionPreference(): MotionPreference {
+  try {
+    const v = localStorage.getItem(STORAGE_KEY);
+    return v === 'full' || v === 'reduced' ? v : 'auto';
+  } catch {
+    return 'auto';
+  }
+}
+
+export function setMotionPreference(pref: MotionPreference) {
+  try {
+    localStorage.setItem(STORAGE_KEY, pref);
+  } catch {
+    /* almacenamiento no disponible */
+  }
+  document.documentElement.dataset.motion = pref;
+  window.dispatchEvent(new Event('amasee-motion-change'));
+}
+
+export const systemPrefersReducedMotion = (): boolean =>
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Hook reactivo: true si el usuario pidió movimiento reducido. */
+export const prefersReducedMotion = (): boolean => {
+  const pref = getMotionPreference();
+  if (pref === 'full') return false;
+  if (pref === 'reduced') return true;
+  return systemPrefersReducedMotion();
+};
+
+/** Hook reactivo: true si el usuario pidió (o su sistema impone) movimiento reducido. */
 export function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? prefersReducedMotion() : false,
-  );
+  const [reduced, setReduced] = useState<boolean>(() => prefersReducedMotion());
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = () => setReduced(mq.matches);
+    const onChange = () => setReduced(prefersReducedMotion());
     onChange();
     mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    window.addEventListener('amasee-motion-change', onChange);
+    return () => {
+      mq.removeEventListener('change', onChange);
+      window.removeEventListener('amasee-motion-change', onChange);
+    };
   }, []);
 
   return reduced;

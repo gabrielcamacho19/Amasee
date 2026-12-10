@@ -10,6 +10,7 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
+import { BeanField } from '../components/CoffeeFx';
 import Reveal from '../components/Reveal';
 import { site, whatsappLink } from '../config/site';
 import { sendContact } from '../lib/api';
@@ -82,6 +83,7 @@ export default function Contact() {
   return (
     <main className="bg-bone">
       <section className="grain relative overflow-hidden bg-forest-950 pb-16 pt-40 lg:pb-20">
+        <BeanField className="text-cream/15" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-gold-light">Hablemos de café</p>
           <h1 className="mt-3 font-display text-5xl font-semibold text-cream sm:text-6xl">Contacto</h1>

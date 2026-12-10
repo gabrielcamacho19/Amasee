@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { BeanField, SteamRiser } from '../components/CoffeeFx';
 import CountUp from '../components/CountUp';
 import FlavorQuiz from '../components/FlavorQuiz';
 import ProductCard from '../components/ProductCard';
@@ -400,12 +401,13 @@ export default function Home() {
 
           {/* Imagen protagonista con máscara de arco y parallax */}
           <div className="relative lg:col-span-5">
-            <div className="hero-img-wrap overflow-hidden rounded-b-[2rem] rounded-t-[999px] lg:-mr-10">
+            <div className="hero-img-wrap relative overflow-hidden rounded-b-[2rem] rounded-t-[999px] lg:-mr-10">
               <img
                 src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1400&q=80"
                 alt="Granos de café tostado junto a una taza de café de Garzón, Huila"
                 className="hero-img aspect-[4/5] w-full scale-110 object-cover lg:aspect-[3/4]"
               />
+              <SteamRiser className="absolute bottom-10 left-[38%] -translate-x-1/2" count={4} />
             </div>
             {/* Sello circular giratorio */}
             <div
@@ -499,8 +501,9 @@ export default function Home() {
       </Suspense>
 
       {/* ── POR QUÉ AMASEE (filas editoriales numeradas) ───── */}
-      <section className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:px-10 lg:py-28" aria-labelledby="porque-title">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+      <section className="relative mx-auto max-w-[1440px] overflow-hidden px-4 py-20 sm:px-6 lg:px-10 lg:py-28" aria-labelledby="porque-title">
+        <BeanField className="text-cocoa-700/15" />
+        <div className="relative grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
           <Reveal>
             <div className="lg:sticky lg:top-28">
               <SectionLabel n="02">Hecho con oficio</SectionLabel>
@@ -582,7 +585,8 @@ export default function Home() {
       </section>
 
       {/* ── HISTORIA / CITA + CONTADORES ────────────────────── */}
-      <section className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:px-10 lg:py-28" aria-labelledby="historia-title">
+      <section className="relative mx-auto max-w-[1440px] overflow-hidden px-4 py-20 sm:px-6 lg:px-10 lg:py-28" aria-labelledby="historia-title">
+        <BeanField className="text-gold/25" />
         <Reveal>
           <blockquote className="mx-auto max-w-4xl text-center">
             <Quote size={34} className="mx-auto text-gold" aria-hidden />
@@ -604,6 +608,7 @@ export default function Home() {
                 loading="lazy"
                 className="story-parallax aspect-[4/5] w-full scale-[1.15] object-cover sm:aspect-[3/3.4]"
               />
+              <SteamRiser className="absolute bottom-10 left-1/2 -translate-x-1/2" count={4} />
             </div>
           </Reveal>
           <Reveal delay={120}>
@@ -737,7 +742,8 @@ export default function Home() {
                   Pack trilogía · Ejemplo
                 </p>
                 <h3 className="mt-2 font-display text-3xl font-semibold">Tres orígenes, un ritual</h3>
-                <div className="mt-5 flex gap-3" aria-hidden>
+                <div className="relative mt-5 flex gap-3" aria-hidden>
+                  <SteamRiser className="absolute bottom-1 left-1/2 z-10 -translate-x-1/2" count={2} />
                   {PACK_IDS.map((id, i) => {
                     const p = products.find((x) => x.id === id);
                     if (!p) return null;
@@ -797,7 +803,8 @@ export default function Home() {
 
             {/* Club Amasee */}
             <Reveal delay={120}>
-              <article className="flex h-full flex-col rounded-[2rem] bg-white/[0.06] p-7 ring-1 ring-cream/15 text-cream sm:p-9">
+              <article className="relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-white/[0.06] p-7 ring-1 ring-cream/15 text-cream sm:p-9">
+                <BeanField className="text-gold/20" />
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.24em] text-gold-light">Club Amasee</p>
                 <h3 className="mt-2 font-display text-3xl font-semibold">10% en tu primera compra</h3>
                 <ul className="mt-5 space-y-2.5 text-sm font-semibold text-cream/85">
@@ -872,8 +879,9 @@ export default function Home() {
       </section>
 
       {/* ── FAQ ─────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:px-10 lg:py-28" aria-labelledby="faq-title">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+      <section className="relative mx-auto max-w-[1440px] overflow-hidden px-4 py-20 sm:px-6 lg:px-10 lg:py-28" aria-labelledby="faq-title">
+        <BeanField className="text-cocoa-700/15" />
+        <div className="relative grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
           <Reveal>
             <div className="lg:sticky lg:top-28">
               <SectionLabel n="06">Antes de tu primera taza</SectionLabel>

@@ -2,6 +2,7 @@ import { ArrowUpRight, Plus, Star } from 'lucide-react';
 import { formatCOP } from '../config/site';
 import { useCart } from '../context/CartContext';
 import { productRatings, type Product } from '../data/products';
+import { SteamRiser } from './CoffeeFx';
 import { navigate, routes } from '../lib/router';
 
 export function IntensityDots({ level, label }: { level: number; label?: string }) {
@@ -96,6 +97,10 @@ export default function ProductCard({ product, large = false }: { product: Produ
           </span>
         )}
         {/* Notas de cata: aparecen en hover / foco de teclado */}
+        <SteamRiser
+          count={2}
+          className="absolute bottom-5 right-6 opacity-0 transition-opacity duration-700 group-hover:opacity-100 group-focus-within:opacity-100"
+        />
         <span className="absolute inset-x-4 bottom-4 flex translate-y-3 flex-wrap gap-1.5 opacity-0 transition-all duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100">
           {product.notes.map((n) => (
             <span key={n} className="rounded-full bg-forest-950/85 px-3 py-1 text-[11px] font-bold text-cream backdrop-blur">

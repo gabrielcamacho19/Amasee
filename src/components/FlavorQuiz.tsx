@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
 import { formatCOP } from '../config/site';
 import { products, type Product } from '../data/products';
 import { navigate, routes } from '../lib/router';
+import { BeanField } from './CoffeeFx';
 import { RatingStars } from './ProductCard';
 import Reveal from './Reveal';
 
@@ -92,7 +93,8 @@ export default function FlavorQuiz() {
   return (
     <section className="mx-auto max-w-[1440px] px-4 pb-20 sm:px-6 lg:px-10 lg:pb-28" aria-labelledby="quiz-title">
       <Reveal>
-        <div className="grid gap-10 overflow-hidden rounded-[2.5rem] bg-cream p-7 ring-1 ring-sanddark/40 sm:p-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16 lg:p-14">
+        <div className="relative grid gap-10 overflow-hidden rounded-[2.5rem] bg-cream p-7 ring-1 ring-sanddark/40 sm:p-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16 lg:p-14">
+          <BeanField className="text-cocoa-700/10" />
           <div>
             <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.28em] text-terracotta">
               <Sparkles size={15} aria-hidden /> Descubre tu café

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { ArrowRight, HandHeart, Leaf, MapPin, Quote, Sprout } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { BeanField, SteamRiser } from '../components/CoffeeFx';
 import Reveal from '../components/Reveal';
 import { usePrefersReducedMotion } from '../lib/motion';
 import { navigate, routes } from '../lib/router';
@@ -123,13 +124,14 @@ export default function Story() {
       {/* Narrativa */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24" aria-labelledby="historia-title">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          <Reveal>
+          <Reveal className="relative overflow-hidden rounded-b-[2rem] rounded-t-[999px]">
             <img
               src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1400&q=80"
               alt="Paisaje verde de las montañas cafeteras del Huila"
               loading="lazy"
-              className="aspect-[4/5] w-full rounded-b-[2rem] rounded-t-[999px] object-cover sm:aspect-[4/4.4]"
+              className="aspect-[4/5] w-full object-cover sm:aspect-[4/4.4]"
             />
+            <SteamRiser className="absolute bottom-10 left-1/2 -translate-x-1/2" count={3} />
           </Reveal>
           <Reveal delay={120}>
             <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-terracotta">Raíces huilenses</p>
@@ -182,7 +184,8 @@ export default function Story() {
       </section>
 
       {/* Valores */}
-      <section className="bg-cream py-20 lg:py-24" aria-labelledby="valores-title">
+      <section className="relative overflow-hidden bg-cream py-20 lg:py-24" aria-labelledby="valores-title">
+        <BeanField className="text-cocoa-700/10" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-terracotta">Lo que nos mueve</p>

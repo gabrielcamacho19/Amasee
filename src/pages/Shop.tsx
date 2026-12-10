@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Coffee, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { BeanField } from '../components/CoffeeFx';
 import ProductCard from '../components/ProductCard';
 import Reveal from '../components/Reveal';
 import { formatCOP } from '../config/site';
@@ -101,6 +102,7 @@ export default function Shop() {
           className="absolute inset-0 h-full w-full object-cover opacity-25"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-forest-950 to-forest-950/40" />
+        <BeanField className="text-cream/15" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-gold-light">Tienda Amasee · Garzón, Huila</p>
           <h1 className="mt-3 font-display text-5xl font-semibold text-cream sm:text-6xl">Nuestros cafés</h1>

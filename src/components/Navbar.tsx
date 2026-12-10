@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Coffee, ShoppingBag, X } from 'lucide-react';
+import { ArrowUpRight, Coffee, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { site } from '../config/site';
 import { useCart } from '../context/CartContext';
 import { navigate, routes, type Route } from '../lib/router';
 import { scrollToTarget } from '../lib/scroll';
-import { usePrefersReducedMotion } from '../lib/motion';
+import { setMotionPreference, usePrefersReducedMotion } from '../lib/motion';
 
 const announcements = [
   'Envío gratis en compras desde $120.000 · Ejemplo',
@@ -42,6 +42,13 @@ const links = [
 
 export default function Navbar({ route }: { route: Route }) {
   const { count, setOpen } = useCart();
+  const reducedMotion = usePrefersReducedMotion();
+
+  /** Fuerza o apaga todos los efectos (gana sobre el ajuste del sistema; recarga para reaplicar). */
+  const toggleMotion = () => {
+    setMotionPreference(reducedMotion ? 'full' : 'reduced');
+    window.location.reload();
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [bounce, setBounce] = useState(false);
@@ -172,6 +179,23 @@ export default function Navbar({ route }: { route: Route }) {
         </ul>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleMotion}
+            aria-pressed={!reducedMotion}
+            aria-label={reducedMotion ? 'Activar efectos animados' : 'Desactivar efectos animados'}
+            title="Efectos animados de la página"
+            className={`inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-xs font-extrabold transition active:scale-95 ${
+              solid ? 'bg-sand text-forest-900 hover:bg-sanddark/60' : 'bg-cream/15 text-cream backdrop-blur hover:bg-cream/25'
+            }`}
+          >
+            <Sparkles size={16} aria-hidden />
+            <span className="hidden md:inline">Efectos</span>
+            <span
+              aria-hidden
+              className={`h-2 w-2 rounded-full ${reducedMotion ? 'bg-cocoa-500' : 'bg-emerald-500'}`}
+            />
+          </button>
           <button
             type="button"
             onClick={() => go(routes.shop)}

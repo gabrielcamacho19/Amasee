@@ -163,25 +163,27 @@ body {
   filter: blur(1.5px);
 }
 
-/* ── Movimiento reducido: desactivar animaciones principales ── */
+/* ── Movimiento reducido: desactivar animaciones principales ──
+   Si el usuario fuerza «Efectos» (html[data-motion="full"]), estas
+   reglas NO aplican aunque el sistema pida movimiento reducido. */
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html:not([data-motion='full']) {
     scroll-behavior: auto;
   }
-  .reveal {
+  html:not([data-motion='full']) .reveal {
     opacity: 1;
     transform: none;
     transition: none;
   }
-  .marquee-track,
-  .animate-marquee,
-  .animate-floaty,
-  .animate-steamRise {
+  html:not([data-motion='full']) .marquee-track,
+  html:not([data-motion='full']) .animate-marquee,
+  html:not([data-motion='full']) .animate-floaty,
+  html:not([data-motion='full']) .animate-steamRise {
     animation: none !important;
   }
-  *,
-  *::before,
-  *::after {
+  html:not([data-motion='full']) *,
+  html:not([data-motion='full']) *::before,
+  html:not([data-motion='full']) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
