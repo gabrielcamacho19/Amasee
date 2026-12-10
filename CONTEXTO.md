@@ -418,6 +418,16 @@ Todo dentro del mismo repo, sin servicios externos obligatorios:
 | Chatbot | `server/services/chat.js` + `src/components/ChatWidget.tsx` | Widget flotante “Amaseo”. Reglas en español: saludos, catálogo/precios por producto o notas, recomendaciones por método/perfil/regalo, envíos, pagos, molienda, horario/contacto y **estado de pedido** (busca `AMA-…` en la BD). Si hay `OPENAI_API_KEY`, intenta IA primero (timeout 8 s) y cae a reglas. Cada conversación se registra en `chat_logs` |
 | Frontend | `src/lib/api.ts`, Checkout, Contacto | `VITE_API_URL` (default `http://localhost:4000`). Checkout y contacto llaman al API y, si el servidor no responde, caen a un **respaldo local de demo** claramente indicado en pantalla. Con Wompi/Stripe pendiente, el checkout muestra el botón *Continuar al pago seguro* |
 
+**Marketing (capa comercial sobre la tienda):** barra de anuncios rotativa multi-mensaje; prueba social
+con ratings por producto (`productRatings`, de ejemplo) en tarjetas/ficha y hero; quiz interactivo en 3
+preguntas (`FlavorQuiz.tsx`) con recomendación por puntaje; pack trilogía con cuenta regresiva al domingo
+y agregado múltiple al carrito; sugerencia cruzada dentro del carrito lateral; cinta con el código en la
+tienda; medios de pago de confianza en footer/club; y **Club Amasee** con captura de correo real
+(`POST /api/newsletter`, tabla `subscribers` con deduplicación por correo único) que entrega el cupón
+**HOLA10 (−10%)**, aplicado en el checkout del front y **validado/recalculado en el servidor** al crear
+la orden (columna `orders.discount`; envío gratis según subtotal ya descontado). JSON-LD
+Organization/WebSite en `index.html` para SEO. Todo lo promocional va etiquetado como ejemplo.
+
 **Ejecución:** `npm run dev:full` (front+API con watch vía `scripts/dev-full.mjs`), `npm run dev:api`
 (solo API), `npm run start:api` (API). Variables en `.env.example` (raíz): `PORT`, `FRONTEND_ORIGIN`,
 `ADMIN_TOKEN`, `FREE_SHIPPING_ABOVE`, `SHIPPING_COST`, `PAYMENT_PROVIDER`, `WOMPI_*`, `STRIPE_*`,
@@ -426,4 +436,7 @@ Todo dentro del mismo repo, sin servicios externos obligatorios:
 **Verificado:** health, catálogo (8), orden mock con precios recalculados ($126.000, envío gratis),
 chat (precio $32.000–$109.000, estado de orden), contacto persistido + admin, y flujo E2E en navegador
 (chat responde + checkout crea `AMA-2026-4589` por $76.000 = 64.000 + envío, carrito limpio, 0 errores).
+Marketing verificado: quiz completo (recomendación con rating/precio), club con ticket HOLA10 y
+deduplicación, cupón inválido rechazado (422), cupón válido aplicado en UI y servidor (orden
+`AMA-2026-3678` $69.600 = $64.000 − $6.400 + $12.000 envío).
 Nota: al probar desde `127.0.0.1:5173` el CORS debe incluir ese origen (ya incluido por defecto).

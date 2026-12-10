@@ -239,6 +239,11 @@ integridad y procesa su webhook; con `STRIPE_SECRET_KEY` crea un PaymentIntent p
 si configuras `OPENAI_API_KEY` intenta primero una respuesta con IA (`OPENAI_MODEL`, timeout 8 s) y cae
 a las reglas si falla. El widget vive en `src/components/ChatWidget.tsx` y conserva la sesión en `sessionStorage`.
 
+**Marketing integrado:** barra de anuncios rotativa, quiz «Encuentra tu café», pack trilogía con
+cuenta regresiva, Club Amasee con captura real de correos (`POST /api/newsletter`, deduplicada) y
+cupón **HOLA10 = −10%** validado en el servidor al crear la orden (también en el checkout del front).
+Ratings, reseñas, precios y descripciones de oferta son **ejemplos** etiquetados en la propia web.
+
 Datos: SQLite en `server/data/amasee.db` (gitignorado; se crea solo al arrancar). Seguridad básica:
 CORS por lista de orígenes, rate-limit por IP en endpoints sensibles, límite de JSON 100 kB y cabeceras
 `nosniff`/frame-deny. Variables completas en `.env.example`. **Ojo:** `server/data/products.json` es un
