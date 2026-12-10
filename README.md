@@ -8,36 +8,56 @@ Tienda en línea premium para una marca de café de Garzón, Huila (Colombia): c
 ficha de producto con precio dinámico por presentación y molienda, carrito persistente en
 `localStorage`, checkout con validación y pago simulado, historia de marca y página de contacto.
 
+<div align="center">
+
+[![Deploy](https://github.com/gabrielcamacho19/Amasee/actions/workflows/pages.yml/badge.svg)](https://github.com/gabrielcamacho19/Amasee/actions/workflows/pages.yml)
+![React](https://img.shields.io/badge/React_18-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js_24-5FA04E?logo=nodedotjs&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+
+**🌐 Sitio en vivo: [https://amasee.is-cool.dev](https://amasee.is-cool.dev)** ·
+Respaldo: [gabrielcamacho19.github.io/Amasee](https://gabrielcamacho19.github.io/Amasee/) ·
+📄 Contexto completo del proyecto: [CONTEXTO.md](./CONTEXTO.md)
+
+</div>
+
 ## ✨ Qué incluye
 
 | Ruta (hash) | Sección |
 |---|---|
-| `#/` | Inicio: hero a pantalla completa, destacados, beneficios, proceso (6 pasos), historia, testimonios de ejemplo, FAQ y CTA final |
+| `#/` | Inicio editorial: hero con reveal por líneas, marquesina, destacados, quiz «Encuentra tu café», **ritual fotorrealista del vertido (canvas + GSAP)**, proceso N.º 03 con línea de tiempo oscura, historia con contadores, testimonios, pack + Club Amasee, FAQ y CTA final |
 | `#/tienda` | Catálogo: buscador, filtros por método, intensidad, presentación y precio máximo, ordenamiento (destacados, precio, novedades, más vendidos) y estado vacío |
 | `#/producto/:id` | Ficha: galería de 3 imágenes, notas de cata, origen/altitud/variedad/proceso (ejemplo), presentaciones 250 g / 500 g / 1 kg, molienda, cantidad, precio dinámico, relacionados, envío/devoluciones/conservación |
 | `#/historia` | Nuestra historia: narrativa de Garzón, valores, línea de tiempo y galería con hover |
 | `#/contacto` | Contacto validado, mapa de referencia de Garzón y botones WhatsApp / Instagram / Facebook (ejemplo) |
-| `#/checkout` | Carrito editable, subtotal + envío (gratis desde $120.000 COP de ejemplo), formulario validado, métodos de pago simulados y confirmación con número de orden de ejemplo |
+| `#/checkout` | Carrito editable conectado al backend: precio recalculado en servidor, cupón **HOLA10 (−10%)**, envío gratis desde $120.000 (ejemplo), pago mock/Wompi/Stripe y confirmación con orden real de la BD |
 
 Funcionalidades transversales: carrito lateral con barra de progreso a envío gratis, persistencia
-en `localStorage`, menú móvil hamburguesa, animaciones suaves al hacer scroll (respetando
-`prefers-reduced-motion`), navegación por teclado, foco visible, HTML semántico, imágenes con
+en `localStorage`, menú móvil a pantalla completa, animaciones de café en toda la página
+(vapor, granos flotantes, divisores de chorro y efectos siempre activos), navegación por teclado, foco visible, HTML semántico, imágenes con
 `alt` y `loading="lazy"`, diseño 100 % responsive mobile-first y SEO (meta tags, Open Graph,
 favicon, `robots.txt`, `sitemap.xml` y título dinámico por ruta).
 
 ## 🧱 Stack técnico
 
-- **React 18 + TypeScript + Vite 6** — SPA rápida, sin servidor. Las rutas son por *hash*
-  (`#/tienda`…), así funciona en cualquier hosting estático sin rewrites y es ideal para una demo.
+- **React 18 + TypeScript + Vite 6** — SPA rápida. Las rutas son por *hash* (`#/tienda`…),
+  así funciona en cualquier hosting estático sin rewrites y es ideal para una demo.
 - **Tailwind CSS 3** — sistema de diseño con la paleta de la marca (verde bosque, crema, arena,
   cocoa, dorado y terracota) y tipografías **Fraunces** (display serif) + **Manrope** (sans).
 - **Lucide React** — iconos.
 - **Context API** (`src/context/CartContext.tsx`) para el estado global del carrito.
-- Fotografías de **Unsplash** (URLs directas con parámetros `?auto=format&fit=crop&w=…&q=80`).
+- **Backend Node + Express + SQLite** (`server/`, sin dependencias nativas): órdenes con precios
+  recalculados, pagos mock/Wompi/Stripe, contacto persistente, newsletter y chatbot. Ver § Backend.
+- **GSAP + ScrollTrigger + Lenis** — ritual fotorrealista por fotogramas en canvas, parallax y scroll suave.
+- Fotografías de **Unsplash** (URLs directas con parámetros `?auto=format&fit=crop&w=…&q=80`) y
+  secuencia de video real en `public/ritual/` (fuente: Pexels 11412552, libre).
 
-> ¿Por qué no Next.js? Para una tienda demostrativa 100 % estática (sin backend ni pagos reales),
-> Vite entrega la misma experiencia a menor complejidad de despliegue. La arquitectura está
-> separada por componentes, datos y contexto, así que migrar a Next.js/SSR sería directo.
+> ¿Por qué Vite + API separada en vez de Next.js? El front demo se despliega gratis como estático
+> (GitHub Pages con dominio propio) y el backend va en Docker a cualquier nube; la arquitectura por
+> componentes/datos/contexto deja la migración a SSR directa si el proyecto crece.
 
 ## 🚀 Cómo ejecutar
 
@@ -47,8 +67,14 @@ Requisitos: **Node.js 18+** y npm.
 # 1. Instalar dependencias
 npm install
 
-# 2. Desarrollo (http://localhost:5173)
+# 2. Desarrollo solo front (http://localhost:5173)
 npm run dev
+
+# 2b. Front + API a la vez — recomendado (front :5173 · API :4000)
+npm run dev:full
+
+# 2c. Solo el backend con Docker (SQLite en volumen persistente)
+docker compose up -d --build
 
 # 3. Compilación de producción (verifica tipos + genera dist/)
 npm run build
@@ -97,6 +123,13 @@ cafetería y paisajes de montaña). Para producción:
 
 ## ☁️ Despliegue
 
+### GitHub Pages + dominio propio (el despliegue actual)
+El front se publica con GitHub Actions (`.github/workflows/pages.yml`: build de Vite al hacer push a
+`main` y despliegue a Pages; el clonado es manual en SHA-256 porque `actions/checkout` aún no soporta
+ese formato de hash). Dominio personalizado: **`amasee.is-cool.dev`** (CNAME → `gabrielcamacho19.github.io`,
+registrado en https://dash.is-pro.dev con proxy desactivado; HTTPS forzado desde el certificado de GitHub).
+La URL de respaldo sin dominio es https://gabrielcamacho19.github.io/Amasee/
+
 ### Vercel
 
 1. Sube el repo a GitHub.
@@ -114,27 +147,30 @@ cafetería y paisajes de montaña). Para producción:
 
 ```
 amasee-cafe-garzon/
-├─ index.html                  # SEO, Open Graph, fuentes (Fraunces + Manrope)
+├─ index.html                  # SEO, Open Graph + JSON-LD, fuentes (Fraunces + Manrope)
+├─ CONTEXTO.md                 # documento integral del proyecto (contexto para revisión/continuar)
+├─ Dockerfile · docker-compose.yml · render.yaml   # despliegue del backend (API + SQLite en volumen)
+├─ .github/workflows/pages.yml # despliegue automático a GitHub Pages en cada push a main
 ├─ public/
-│  ├─ favicon.svg
-│  ├─ robots.txt
-│  └─ sitemap.xml
-├─ src/
-│  ├─ config/site.ts           # ← configuración central (contacto, envíos, formato COP)
-│  ├─ data/products.ts         # ← catálogo editable (8 productos de ejemplo)
-│  ├─ context/CartContext.tsx  # carrito global + persistencia en localStorage
-│  ├─ lib/router.ts            # router por hash
-│  ├─ components/
-│  │  ├─ Navbar.tsx            # fijo, menú móvil, badge del carrito
-│  │  ├─ Footer.tsx
-│  │  ├─ CartDrawer.tsx        # carrito lateral
-│  │  ├─ ProductCard.tsx
-│  │  └─ Reveal.tsx            # animación al hacer scroll
-│  ├─ pages/
-│  │  ├─ Home.tsx  Shop.tsx  ProductDetail.tsx
-│  │  ├─ Story.tsx  Contact.tsx  Checkout.tsx
-│  └─ App.tsx / main.tsx / index.css
-└─ tailwind.config.js · vite.config.ts · tsconfig.json
+│  ├─ favicon.svg · robots.txt · sitemap.xml
+│  └─ ritual/                  # vertido.mp4 · poster.jpg · poster-full.jpg · frames/*.webp (63)
+├─ server/                     # API Express + SQLite
+│  ├─ index.js                # rutas: productos, órdenes, pagos/webhooks, contacto, newsletter, chat
+│  ├─ db.js                   # esquema SQLite (node:sqlite) + semilla de productos
+│  ├─ config.js               # entorno: puerto, CORS, pagos, IA, cupón HOLA10
+│  ├─ services/payments.js    # mock / Wompi (checkout+webhook) / Stripe (REST+HMAC)
+│  ├─ services/chat.js        # chatbot Amaseo (reglas + IA opcional)
+│  └─ data/products.json      # espejo del catálogo para el servidor
+├─ scripts/dev-full.mjs        # levanta front + API juntos sin dependencias extra
+└─ src/
+   ├─ config/site.ts           # ← configuración central (contacto, envíos, formato COP)
+   ├─ data/products.ts         # ← catálogo editable (8 productos de ejemplo) + ratings
+   ├─ context/CartContext.tsx  # carrito global + persistencia en localStorage
+   ├─ lib/                     # router por hash · api.ts (cliente) · motion.ts · scroll.ts (Lenis)
+   ├─ components/              # Navbar · Footer · CartDrawer · ChatWidget · ProductCard ·
+   │                           # FlavorQuiz · RealisticRitual · CoffeeFx (vapor/granos) · Reveal …
+   ├─ pages/                   # Home · Shop · ProductDetail · Story · Contact · Checkout
+   └─ App.tsx / main.tsx / index.css
 ```
 
 ## 🎬 Animaciones premium (GSAP + Lenis)
