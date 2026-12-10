@@ -433,7 +433,9 @@ fuerza el movimiento completo aunque el SO pida reducido (o lo apaga), persistid
 `localStorage` (`amasee-motion-pref`, aplicado en `main.tsx` antes del primer render y respetado por
 `prefersReducedMotion()`/Lenis). Integración Lenis↔GSAP oficial en `App.tsx` (ticker de GSAP impulsa a
 Lenis + `ScrollTrigger.update` en scroll, carga dinámica) para que el pin del ritual no se desincronice
-del scroll suave.
+del scroll suave. En móvil el canvas del ritual usa **encuadre focal en la taza** (crop 4:3, zoom ×1.38)
+y la ficha de producto tiene **barra fija de compra** con precio dinámico; las tarjetas usan imágenes
+compactas 16:10/5:4 para que el botón Agregar quede siempre a la vista.
 
 **Ejecución:** `npm run dev:full` (front+API con watch vía `scripts/dev-full.mjs`), `npm run dev:api`
 (solo API), `npm run start:api` (API). Variables en `.env.example` (raíz): `PORT`, `FRONTEND_ORIGIN`,
