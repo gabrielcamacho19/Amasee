@@ -20,7 +20,7 @@ const FRAME_COUNT = 63; // frame-001.webp … frame-063.webp (6 fps × 10,5 s)
 const CANVAS_W = 960;
 const CANVAS_H = 540;
 
-const frameUrl = (i: number) => `/ritual/frames/frame-${String(i + 1).padStart(3, '0')}.webp`;
+const frameUrl = (i: number) => `ritual/frames/frame-${String(i + 1).padStart(3, '0')}.webp`;
 
 /** Los 5 capítulos de la narración (sincronizados por progreso del scroll). */
 const chapters = [
@@ -268,7 +268,7 @@ export default function RealisticRitual() {
       <section aria-label="El ritual del café Amasee" className="bg-cream px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2">
           <img
-            src="/ritual/poster-full.jpg"
+            src="ritual/poster-full.jpg"
             alt="Taza de café de cerámica llena y humeante sobre una mesa de madera, servida desde una prensa francesa"
             className="aspect-[16/10] w-full rounded-[2rem] object-cover shadow-lift"
             loading="lazy"
@@ -408,7 +408,7 @@ export default function RealisticRitual() {
         <div className="relative order-1 aspect-[16/10] overflow-hidden rounded-[2rem] shadow-lift ring-1 ring-forest-900/10 lg:order-2">
           <div ref={zoomRef} className="absolute inset-0 will-change-transform">
             <img
-              src="/ritual/poster.jpg"
+              src="ritual/poster.jpg"
               alt=""
               aria-hidden
               className="absolute inset-0 h-full w-full object-cover"
