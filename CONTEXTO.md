@@ -12,6 +12,34 @@
 
 ---
 
+## 🧭 HANDOFF — empieza aquí si vas a hacer cambios
+
+> El `README.md` es la vitrina (portafolio). **Este documento es el traspaso técnico**: todo lo
+> necesario para modificar el proyecto sin romper nada. Léelo antes de tocar código.
+
+**Checklist rápido (5 minutos)**
+
+1. Levanta todo: `npm run dev:full` (front :5173 + API :4000) o `docker compose up -d --build` (solo API).
+2. Ubica tu cambio en la tabla de §9 (*“Quiero cambiar…”*): productos → `src/data/products.ts` **y su espejo**
+   `server/data/products.json`; textos/animaciones → `src/pages/*` y `src/components/*`; pagos/cupón/DB → `server/*`.
+3. Ritual del café: fotogramas en `public/ritual/frames/` + textos/secuencia en `src/components/RealisticRitual.tsx`
+   (pasos de reemplazo por video real en `README.md` § Animaciones y §15 de este documento).
+4. Variables: copia `.env.example` → `.env` (front `VITE_*` + backend `*_KEY/TOKEN/PROVIDER`). Sin `.env`, la demo corre con defaults (pago mock, admin `dev-admin-token`).
+5. Verifica: `npm run build` + `npm run build:server`, prueba el flujo afectado en el navegador y, si sale bien, commitea por áreas y haz push (el push a `main` redespliega Pages solo).
+
+**Advertencias que ahorran horas**
+
+- El repo remoto es **SHA-256**: clonar/commitear aquí funciona normal, pero `actions/checkout` no soporta
+  ese formato — el workflow de Pages clona manualmente (no lo reemplaces por checkout estándar).
+- `vite.config.ts` usa `base: './'` a propósito: el mismo build sirve en `github.io/Amaseo`, en el dominio
+  raíz y en localhost. No vuelvas a rutas absolutas `/…` en assets públicos.
+- Los efectos van **siempre activos** (`data-motion="full"` en `main.tsx`): si “no se mueve nada”, primero
+  mira la consola del navegador antes que el CSS.
+- La BD `server/data/amasee.db` está gitignorado: en la nube vive en volumen/disco montado en `/app/server/data`.
+- Precios en el front son espejo visual: **el servidor recalcula** desde su propia semilla; si cambias un precio, cambia ambos archivos y prueba una orden.
+
+---
+
 ## 1. Resumen ejecutivo
 
 | Ítem | Detalle |
