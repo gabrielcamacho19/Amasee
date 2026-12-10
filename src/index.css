@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────
+   TOKENS DE DISEÑO AMASEE (espejo de tailwind.config.js)
+   Color:   --forest-* verde profundo · --cream/--bone claros
+            --sand arena · --cocoa-* marrón tostado
+            --gold dorado · --terracotta acento cálido
+   Tipografía: Fraunces (display) + Manrope (sans)
+   Escala display (clamp): 3rem → 7.5rem en titulares hero
+   Radios:  sm 12px · md 20px · lg 28px · pill 999px
+   Sombras: soft / card / lift (definidas en Tailwind config)
+   Movimiento: ease-out .22,1,.36,1 · duraciones .35/.7/1.1s
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --forest-950: #0b2018;
+  --forest-900: #0e2a1f;
+  --forest-850: #123527;
+  --forest-700: #1e5b3f;
+  --cream: #f7f1e6;
+  --bone: #fbf8f2;
+  --sand: #ede3d0;
+  --sanddark: #dcc9a8;
+  --cocoa-900: #2e1d12;
+  --cocoa-700: #5c3a21;
+  --gold: #c08a3e;
+  --terracotta: #c2622b;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Lenis (scroll suave) — reglas mínimas recomendadas */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  @apply bg-bone font-sans text-cocoa-900 antialiased;
+}
+
+::selection {
+  background: #c08a3e;
+  color: #0e2a1f;
+}
+
+:focus-visible {
+  outline: 3px solid #c08a3e;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #ede3d0;
+}
+::-webkit-scrollbar-thumb {
+  background: #17432f;
+  border-radius: 8px;
+}
+
+/* ── Reveal al hacer scroll (IntersectionObserver) ────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 0.9s var(--ease-out);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Titulares: reveal línea por línea ────────────────────── */
+.line-mask {
+  display: block;
+  overflow: hidden;
+}
+.line-inner {
+  display: block;
+  will-change: transform;
+}
+
+/* ── Marquesina editorial ─────────────────────────────────── */
+.marquee-track {
+  animation: marquee 42s linear infinite;
+}
+.marquee-paused .marquee-track {
+  animation-play-state: paused;
+}
+.marquee-hover:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ── Textura de grano/papel muy sutil ─────────────────────── */
+.grain {
+  position: relative;
+}
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.9) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* ── Botones: línea que se dibuja + flecha que se desplaza ── */
+.btn-line {
+  position: relative;
+}
+.btn-line::after {
+  content: '';
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  bottom: 0.55rem;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-out);
+}
+.btn-line:hover::after,
+.btn-line:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ── Enlace editorial con subrayado progresivo ────────────── */
+.u-line {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 2px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.45s var(--ease-out);
+}
+.u-line:hover,
+.u-line:focus-visible {
+  background-size: 100% 2px;
+}
+
+/* ── Vapor SVG (ritual del café) ──────────────────────────── */
+.steam-path {
+  filter: blur(1.5px);
+}
+
+/* ── Movimiento reducido: desactivar animaciones principales ── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .marquee-track,
+  .animate-marquee,
+  .animate-floaty,
+  .animate-steamRise {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
