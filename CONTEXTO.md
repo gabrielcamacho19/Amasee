@@ -400,3 +400,30 @@ Las rutas por hash no necesitan rewrites.
   API · suscripciones de café · migración a Next.js (SSR) si se requiere SEO por producto a gran escala.
 - **Prioridades si se lanza comercialmente:** reemplazar fotos/datos de ejemplo, grabar el ritual real
   en video para el scrub, conectar dominio y correo reales, y activar analítica/respeto de privacidad.
+
+---
+
+## 15. Backend, pagos, contacto y chatbot (implementado)
+
+Todo dentro del mismo repo, sin servicios externos obligatorios:
+
+| Pieza | Ruta | Detalle |
+|---|---|---|
+| API | `server/index.js` | Express + CORS (orígenes: env `FRONTEND_ORIGIN` + localhost/127.0.0.1 :5173/:4173), cabeceras de seguridad, rate-limit por IP en memoria, JSON ≤100 kB |
+| Base de datos | `server/db.js` + `server/data/amasee.db` | SQLite vía `node:sqlite` (WAL). Tablas: `products`, `orders`, `payments`, `messages`, `chat_logs`. Archivo gitignorado; se crea al arrancar |
+| Semilla | `server/data/products.json` | Espejo del catálogo del front (8 productos con presentaciones/precios); insertada solo si la tabla está vacía. **Mantener sincronía con `src/data/products.ts`** |
+| Pagos | `server/services/payments.js` | `mock` aprobado al instante (default) · `wompi`: checkout con firma de integridad SHA-256 + webhook con checksum · `stripe`: PaymentIntent por REST + webhook HMAC. Selección: `PAYMENT_PROVIDER=auto` (según claves) |
+| Órdenes | `POST /api/orders` | Valida cliente e ítems, **recalcula precios desde la BD** (ignora precios del cliente), envío gratis ≥ $120.000 (env), crea orden `AMA-<año>-XXXX` + pago. `GET /api/orders/:number?email=` consulta protegida por correo |
+| Contacto | `POST /api/contact` | Valida y persiste; bandeja admin con `x-admin-token` (`GET /api/admin/messages`, `PATCH …/:id/read`). Token default `dev-admin-token` (solo desarrollo, cambiar en producción) |
+| Chatbot | `server/services/chat.js` + `src/components/ChatWidget.tsx` | Widget flotante “Amaseo”. Reglas en español: saludos, catálogo/precios por producto o notas, recomendaciones por método/perfil/regalo, envíos, pagos, molienda, horario/contacto y **estado de pedido** (busca `AMA-…` en la BD). Si hay `OPENAI_API_KEY`, intenta IA primero (timeout 8 s) y cae a reglas. Cada conversación se registra en `chat_logs` |
+| Frontend | `src/lib/api.ts`, Checkout, Contacto | `VITE_API_URL` (default `http://localhost:4000`). Checkout y contacto llaman al API y, si el servidor no responde, caen a un **respaldo local de demo** claramente indicado en pantalla. Con Wompi/Stripe pendiente, el checkout muestra el botón *Continuar al pago seguro* |
+
+**Ejecución:** `npm run dev:full` (front+API con watch vía `scripts/dev-full.mjs`), `npm run dev:api`
+(solo API), `npm run start:api` (API). Variables en `.env.example` (raíz): `PORT`, `FRONTEND_ORIGIN`,
+`ADMIN_TOKEN`, `FREE_SHIPPING_ABOVE`, `SHIPPING_COST`, `PAYMENT_PROVIDER`, `WOMPI_*`, `STRIPE_*`,
+`OPENAI_*`, `VITE_API_URL`. Sintaxis verificada con `npm run build:server` (`node --check`).
+
+**Verificado:** health, catálogo (8), orden mock con precios recalculados ($126.000, envío gratis),
+chat (precio $32.000–$109.000, estado de orden), contacto persistido + admin, y flujo E2E en navegador
+(chat responde + checkout crea `AMA-2026-4589` por $76.000 = 64.000 + envío, carrito limpio, 0 errores).
+Nota: al probar desde `127.0.0.1:5173` el CORS debe incluir ese origen (ya incluido por defecto).

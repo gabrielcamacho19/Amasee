@@ -209,6 +209,41 @@ rebote del contador del carrito al aterrizar el producto.
 - **Intermedio:** reduce el recorrido del pin (`end: '+=2800'` en `RealisticRitual.tsx`) o quita el parallax
   del hero/historia (bloques `gsap.to('.hero-img'…)` y `'.story-parallax'` en `Home.tsx`).
 
+## 🖥️ Backend (API + pagos + contacto + chatbot)
+
+Backend en **Node + Express + SQLite** (sin dependencias nativas: usa `node:sqlite`), dentro del mismo repo:
+
+```bash
+npm run dev:full   # front (5173) + API (4000) juntos — recomendado
+npm run dev:api    # solo la API, con watch
+npm run start:api  # solo la API (producción local)
+```
+
+| Endpoint | Qué hace |
+|---|---|
+| `GET /api/health` | Estado, proveedor de pagos activo, IA del chat |
+| `GET /api/products` · `/api/products/:id` | Catálogo servido desde la BD (semilla: `server/data/products.json`) |
+| `POST /api/orders` | Crea la orden **recalculando precios en el servidor** + intento de pago |
+| `GET /api/orders/:number?email=` | Consulta de orden (requiere el correo de la compra) |
+| `POST /api/contact` | Guarda el mensaje del formulario en la BD |
+| `GET /api/admin/messages` · `PATCH /api/admin/messages/:id/read` | Bandeja admin (header `x-admin-token: $ADMIN_TOKEN`) |
+| `POST /api/payments/webhook/mock|wompi|stripe` | Confirmación de pagos (Stripe con verificación de firma HMAC) |
+| `POST /api/chat` | Chatbot “Amaseo”: recomendaciones, precios, envíos, pagos y estado de pedidos |
+
+**Pagos (`PAYMENT_PROVIDER=auto|mock|wompi|stripe`):** por defecto **mock** (simulado, sin cobros).
+Con `WOMPI_PUBLIC_KEY` + `WOMPI_INTEGRITY_SECRET` genera la URL de checkout de Wompi con firma de
+integridad y procesa su webhook; con `STRIPE_SECRET_KEY` crea un PaymentIntent por REST y devuelve
+`clientSecret`. El frontend abre el `checkoutUrl` cuando la pasarela responde pendiente.
+
+**Chatbot:** motor de reglas en español (determinista) sobre el catálogo y las órdenes reales de la BD;
+si configuras `OPENAI_API_KEY` intenta primero una respuesta con IA (`OPENAI_MODEL`, timeout 8 s) y cae
+a las reglas si falla. El widget vive en `src/components/ChatWidget.tsx` y conserva la sesión en `sessionStorage`.
+
+Datos: SQLite en `server/data/amasee.db` (gitignorado; se crea solo al arrancar). Seguridad básica:
+CORS por lista de orígenes, rate-limit por IP en endpoints sensibles, límite de JSON 100 kB y cabeceras
+`nosniff`/frame-deny. Variables completas en `.env.example`. **Ojo:** `server/data/products.json` es un
+espejo del catálogo del front (`src/data/products.ts`); si cambias precios/productos, actualiza ambos.
+
 ## 🔮 Mejoras futuras (roadmap)
 
 1. **Pasarela de pago real** — Wompi, Mercado Pago, Bold, PayU o Stripe (el checkout ya está
