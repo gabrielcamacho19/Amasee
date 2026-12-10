@@ -21,6 +21,8 @@ export const config = {
   adminToken: process.env.ADMIN_TOKEN || 'dev-admin-token',
   freeAbove: int(process.env.FREE_SHIPPING_ABOVE, 120000),
   shippingCost: int(process.env.SHIPPING_COST, 12000),
+  promoCode: (process.env.PROMO_CODE || 'HOLA10').toUpperCase(),
+  promoRate: Math.min(0.5, Math.max(0, Number.parseFloat(process.env.PROMO_RATE || '0.1') || 0.1)),
   currency: process.env.CURRENCY || 'COP',
 
   // Pagos: 'mock' | 'wompi' | 'stripe' | 'auto' (auto = según claves disponibles)

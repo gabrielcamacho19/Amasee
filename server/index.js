@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { config, resolvePaymentProvider, allowedOrigins } from './config.js';
-import { productsRepo, ordersRepo, paymentsRepo, messagesRepo, chatRepo, closeDb } from './db.js';
+import { productsRepo, ordersRepo, paymentsRepo, messagesRepo, chatRepo, subscribersRepo, closeDb } from './db.js';
 import { createPaymentIntent, handleWompiWebhook, handleStripeWebhook, verifyStripeWebhook } from './services/payments.js';
 import { chatReply } from './services/chat.js';
 
@@ -150,14 +150,26 @@ app.post('/api/orders', rateLimit(20, 'orders'), async (req, res) => {
     return res.status(422).json({ error: 'Datos inválidos.', errors });
   }
 
-  const shipping = subtotal >= config.freeAbove ? 0 : config.shippingCost;
-  const total = subtotal + shipping;
+  // Cupón promocional (marketing): valida en servidor y descuenta del subtotal
+  const promoCode = str(req.body?.promoCode, 40).toUpperCase();
+  let discount = 0;
+  if (promoCode) {
+    if (promoCode === config.promoCode) {
+      discount = Math.round(subtotal * config.promoRate);
+    } else {
+      return res.status(422).json({ error: 'Código promocional no válido.', errors: { promoCode: 'Código promocional no válido.' } });
+    }
+  }
+  const discountedSubtotal = subtotal - discount;
+  const shipping = discountedSubtotal >= config.freeAbove ? 0 : config.shippingCost;
+  const total = discountedSubtotal + shipping;
   const provider = resolvePaymentProvider();
 
   const order = ordersRepo.create({
     customer,
     items,
     subtotal,
+    discount,
     shipping,
     total,
     status: 'pending_payment',
@@ -212,6 +224,7 @@ app.post('/api/orders', rateLimit(20, 'orders'), async (req, res) => {
     order: {
       number: finalOrder.number,
       subtotal: finalOrder.subtotal,
+      discount: finalOrder.discount || 0,
       shipping: finalOrder.shipping,
       total: finalOrder.total,
       status: finalOrder.status,
@@ -332,6 +345,26 @@ app.get('/api/admin/messages', adminAuth, (_req, res) => {
 app.patch('/api/admin/messages/:id/read', adminAuth, (req, res) => {
   messagesRepo.markRead(Number.parseInt(req.params.id, 10));
   res.json({ ok: true });
+});
+
+// Newsletter / Club Amasee (captación de correos para marketing)
+app.post('/api/newsletter', rateLimit(10, 'newsletter'), (req, res) => {
+  const email = str(req.body?.email, 160).toLowerCase();
+  if (!emailOk(email)) {
+    return res.status(422).json({ error: 'Ingresa un correo válido.', errors: { email: 'Ingresa un correo válido.' } });
+  }
+  const { id, created } = subscribersRepo.add(email);
+  return res.status(created ? 201 : 200).json({
+    ok: true,
+    id,
+    alreadySubscribed: !created,
+    promoCode: config.promoCode,
+    discountRate: config.promoRate,
+  });
+});
+
+app.get('/api/admin/subscribers', adminAuth, (_req, res) => {
+  res.json({ subscribers: subscribersRepo.list() });
 });
 
 // Chatbot

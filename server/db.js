@@ -69,7 +69,18 @@ db.exec(`
     intent TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS subscribers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL
+  );
 `);
+
+// Migración: columna de descuento en órdenes existentes (cupones de marketing)
+const orderCols = db.prepare('PRAGMA table_info(orders)').all().map((c) => c.name);
+if (!orderCols.includes('discount')) {
+  db.exec('ALTER TABLE orders ADD COLUMN discount INTEGER NOT NULL DEFAULT 0');
+}
 
 // ── Semilla de productos (espejo del catálogo de la tienda) ──────────────
 function seedProducts() {
@@ -129,8 +140,8 @@ export const ordersRepo = {
     const ts = now();
     db.prepare(
       `INSERT INTO orders (id, number, customer_name, phone, email, address, city, department, notes,
-        items_json, subtotal, shipping, total, status, payment_provider, payment_status, payment_ref, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        items_json, subtotal, discount, shipping, total, status, payment_provider, payment_status, payment_ref, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).run(
       id,
       number,
@@ -143,6 +154,7 @@ export const ordersRepo = {
       data.customer.notes || '',
       JSON.stringify(data.items),
       data.subtotal,
+      data.discount || 0,
       data.shipping,
       data.total,
       data.status,
@@ -201,6 +213,19 @@ export const chatRepo = {
       /* el registro del chat nunca debe romper la respuesta */
     }
   },
+};
+
+export const subscribersRepo = {
+  /** Devuelve { id, created } — created=false si el correo ya existía. */
+  add(email) {
+    const existing = db.prepare('SELECT id FROM subscribers WHERE email = ?').get(email);
+    if (existing) return { id: existing.id, created: false };
+    const info = db
+      .prepare('INSERT INTO subscribers (email, created_at) VALUES (?, ?)')
+      .run(email, now());
+    return { id: Number(info.lastInsertRowid), created: true };
+  },
+  list: () => db.prepare('SELECT * FROM subscribers ORDER BY id DESC LIMIT 500').all(),
 };
 
 export function closeDb() {
