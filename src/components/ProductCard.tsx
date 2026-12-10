@@ -87,7 +87,7 @@ export default function ProductCard({ product, large = false }: { product: Produ
           alt={product.images[0].alt}
           loading="lazy"
           className={`w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06] ${
-            large ? 'aspect-[4/3] lg:aspect-[16/10]' : 'aspect-[4/5]'
+            large ? 'aspect-[16/10] lg:aspect-[5/4]' : 'aspect-[16/10] sm:aspect-[5/4]'
           }`}
         />
         <span

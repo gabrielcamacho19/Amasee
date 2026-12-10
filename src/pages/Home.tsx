@@ -380,12 +380,7 @@ export default function Home() {
     };
   }, [reduced]);
 
-  const gridClasses = [
-    'lg:col-span-5',
-    'lg:col-span-4 lg:mt-16',
-    'lg:col-span-3 lg:mt-32',
-    'lg:col-span-4 lg:col-start-9 lg:-mt-6',
-  ];
+  const gridClasses = ['', 'xl:mt-10', 'xl:mt-20', 'xl:mt-10'];
 
   return (
     <main ref={mainRef}>
@@ -524,7 +519,7 @@ export default function Home() {
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
           {featured.map((p, i) => (
             <Reveal key={p.id} delay={i * 80} className={`${gridClasses[i] ?? ''} h-full`}>
               <ProductCard product={p} large={i === 0} />

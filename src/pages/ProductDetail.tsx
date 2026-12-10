@@ -298,6 +298,29 @@ export default function ProductDetail({ id }: { id: string }) {
           </section>
         )}
       </div>
+
+      {/* Barra fija de compra en móvil: precio dinámico + agregar siempre a la vista */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-sanddark/40 bg-cream/95 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 py-3 pl-4 pr-[76px] sm:pl-6">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-extrabold text-forest-900">{product.name}</p>
+            <p className="text-sm font-bold text-cocoa-700">
+              {formatCOP(unitPrice * qty)}
+              <span className="ml-1 text-[11px] font-semibold text-cocoa-500">
+                {presentation.label} · {qty} ×
+              </span>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleAdd}
+            className="ml-auto inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-terracotta px-5 text-sm font-extrabold text-white shadow-soft transition hover:bg-cocoa-700 active:scale-95"
+            aria-label={`Agregar ${product.name} al carrito`}
+          >
+            <ShoppingBag size={17} aria-hidden /> Agregar
+          </button>
+        </div>
+      </div>
     </main>
   );
 }

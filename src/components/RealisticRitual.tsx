@@ -92,11 +92,24 @@ export default function RealisticRitual() {
     if (!canvas || !img || !img.complete || img.naturalWidth === 0) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    // Encuadre "cover" dentro del canvas 16:9
-    const scale = Math.max(CANVAS_W / img.naturalWidth, CANVAS_H / img.naturalHeight);
+    // Encuadre "cover" con foco en la taza (30% x, 48% y de la escena):
+    // en formatos más verticales (móvil) recorta hacia la taza, no al centro.
+    const cw = canvas.width || CANVAS_W;
+    const ch = canvas.height || CANVAS_H;
+    const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
     const w = img.naturalWidth * scale;
     const h = img.naturalHeight * scale;
-    ctx.drawImage(img, (CANVAS_W - w) / 2, (CANVAS_H - h) / 2, w, h);
+    let x = (cw - w) / 2;
+    let y = (ch - h) / 2;
+    if (w > cw) {
+      const focalPx = img.naturalWidth * scale * 0.3;
+      x = Math.min(0, Math.max(cw - w, cw / 2 - focalPx));
+    }
+    if (h > ch) {
+      const focalPy = img.naturalHeight * scale * 0.48;
+      y = Math.min(0, Math.max(ch - h, ch / 2 - focalPy));
+    }
+    ctx.drawImage(img, x, y, w, h);
     canvas.style.opacity = '1';
     drawnRef.current = index;
   };
@@ -172,6 +185,30 @@ export default function RealisticRitual() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced]);
 
+  // El canvas se ajusta al tamaño real del marco (móvil 4:3, escritorio 16:10)
+  // y el encuadre focal en la taza se reaplica al redimensionar.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const parent = canvas?.parentElement;
+    if (reduced || !canvas || !parent) return;
+    const resize = () => {
+      const r = parent.getBoundingClientRect();
+      const w = Math.max(320, Math.round(r.width));
+      const h = Math.max(180, Math.round(r.height));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      drawNearestLoaded(targetRef.current);
+    };
+    const ro = new ResizeObserver(resize);
+    ro.observe(parent);
+    resize();
+    return () => ro.disconnect();
+    // drawNearestLoaded usa refs; estable entre renders
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced]);
+
   // Línea de tiempo maestra: pin + zoom acumulativo + fondos + dibujo por progreso
   useLayoutEffect(() => {
     if (reduced || failed || !sectionRef.current) return;
@@ -221,7 +258,7 @@ export default function RealisticRitual() {
       // Zoom de cámara acumulativo muy leve, centrado en la taza
       tl.to(
         zoomRef.current,
-        { scale: 1.16, transformOrigin: '30% 48%', duration: 10, ease: 'none' },
+        { scale: window.innerWidth < 768 ? 1.38 : 1.16, transformOrigin: '30% 48%', duration: 10, ease: 'none' },
         0,
       );
 
@@ -329,7 +366,7 @@ export default function RealisticRitual() {
       aria-label="El ritual del café Amasee: secuencia cinematográfica del vertido, sincronizada con el scroll"
       className="relative overflow-hidden bg-[#FBF8F2]"
     >
-      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-20 sm:px-6 lg:min-h-svh lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-24">
+      <div className="mx-auto grid max-w-7xl items-center gap-4 px-4 pb-12 pt-16 sm:px-6 lg:min-h-svh lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-24">
         <div className="relative order-2 flex gap-5 sm:gap-8 lg:order-1">
           {/* Riel vertical de capítulos con indicador dorado */}
           <div className="relative hidden w-10 shrink-0 flex-col items-center justify-between py-1 sm:flex" aria-hidden>
@@ -358,7 +395,7 @@ export default function RealisticRitual() {
               </p>
             </div>
 
-            <div className="relative mt-5 h-[235px] sm:h-[215px] lg:h-[270px]" aria-live="polite">
+            <div className="relative mt-4 h-[195px] sm:h-[215px] lg:mt-6 lg:h-[270px]" aria-live="polite">
               {chapters.map((c, i) => (
                 <div
                   key={c.n}
@@ -413,7 +450,7 @@ export default function RealisticRitual() {
           </div>
         </div>
 
-        <div className="relative order-1 aspect-[16/10] overflow-hidden rounded-[2rem] shadow-lift ring-1 ring-forest-900/10 lg:order-2">
+        <div className="relative order-1 aspect-[4/3] overflow-hidden rounded-[2rem] shadow-lift ring-1 ring-forest-900/10 sm:aspect-[16/10] lg:order-2">
           <div ref={zoomRef} className="absolute inset-0 will-change-transform">
             <img
               src={ritualAsset('poster.jpg')}
