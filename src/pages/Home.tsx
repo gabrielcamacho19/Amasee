@@ -1,0 +1,650 @@
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  Award,
+  Bean,
+  Coffee,
+  Flame,
+  HeartHandshake,
+  Leaf,
+  MapPin,
+  Minus,
+  PackageCheck,
+  Pause,
+  Play,
+  Plus,
+  Quote,
+  Sprout,
+  Star,
+  Truck,
+} from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import CountUp from '../components/CountUp';
+import ProductCard from '../components/ProductCard';
+import Reveal from '../components/Reveal';
+import { products } from '../data/products';
+import { usePrefersReducedMotion } from '../lib/motion';
+import { navigate, routes } from '../lib/router';
+
+gsap.registerPlugin(ScrollTrigger);
+
+// GSAP + ScrollTrigger solo se cargan en la página que usa la animación del ritual.
+const RealisticRitual = lazy(() => import('../components/RealisticRitual'));
+
+const benefits = [
+  {
+    icon: MapPin,
+    title: 'Origen 100 % de Garzón',
+    text: 'Café cultivado en las montañas del Huila, a más de 1.500 m de altura (ejemplo de finca aliada). Conoces el origen de cada lote.',
+  },
+  {
+    icon: Flame,
+    title: 'Tueste fresco, en lotes pequeños',
+    text: 'Tostamos por tandas pequeñas para que cada bolsa llegue con su aroma intacto, recién salida del tueste.',
+  },
+  {
+    icon: Bean,
+    title: 'Selección grano a grano',
+    text: 'Descartamos granos defectuosos y solo nos quedamos con cerezas maduras. Calidad de especialidad, taza a taza.',
+  },
+  {
+    icon: Truck,
+    title: 'Envío y atención cercana',
+    text: 'Te acompañamos por WhatsApp (ejemplo) en tu pedido y lo despachamos con cuidado a todo Colombia.',
+  },
+];
+
+const processSteps = [
+  { icon: Sprout, title: 'Cultivo', text: 'Café de altura en suelos ricos y clima estable del Huila, con sombra y cuidado constante.' },
+  { icon: Coffee, title: 'Recolección', text: 'Recogemos a mano, solo cerezas maduras, en su punto exacto de dulzor.' },
+  { icon: Leaf, title: 'Beneficio', text: 'Despulpado, fermentación controlada y lavado para una taza limpia y dulce.' },
+  { icon: PackageCheck, title: 'Secado', text: 'Secado lento al sol o en camas africanas hasta el punto justo de humedad.' },
+  { icon: Flame, title: 'Tueste artesanal', text: 'Tueste en lotes pequeños, buscando el perfil de cada origen sin quemar su esencia.' },
+  { icon: PackageCheck, title: 'Empaque', text: 'Bolsa sellada con válvula de desgasificación y fecha de tueste. Listo para tu cocina.' },
+];
+
+const testimonials = [
+  {
+    quote: 'El Origen Garzón huele a casa de los abuelos, pero con un nivel de cafetería. Desde que probé esta bolsa, no compro otra.',
+    name: 'Mariana R. — Bogotá (ejemplo)',
+  },
+  {
+    quote: 'Pedí el Espresso Huila para mi máquina y la crema salió espectacular. Se nota el tueste fresco desde el primer día.',
+    name: 'Diego P. — Medellín (ejemplo)',
+  },
+  {
+    quote: 'Regalé la Selección de Finca a mi papá, caficultor de toda la vida, y me dijo: «esto sí es café de verdad».',
+    name: 'Familia Torres — Neiva (ejemplo)',
+  },
+  {
+    quote: 'El Filtrado Suave en V60 es otra cosa: floral, dulce, limpio. Se volvió mi ritual de las mañanas tranquilas.',
+    name: 'Camila G. — Cali (ejemplo)',
+  },
+];
+
+const faqs = [
+  {
+    q: '¿De dónde viene el café Amasee?',
+    a: 'De Garzón, Huila, una de las zonas cafeteras más reconocidas de Colombia. Trabajamos con fincas aliadas de altura (datos de altitud y variedad exactos por lote son ejemplos en esta demo).',
+  },
+  {
+    q: '¿Cuánto tarda el envío?',
+    a: 'En esta demo estimamos de 2 a 5 días hábiles dentro de Colombia. El envío es gratis en compras desde $120.000 COP (ejemplo).',
+  },
+  {
+    q: '¿El café llega en grano o molido?',
+    a: 'Tú eliges: grano entero o molido para espresso, filtrado, prensa francesa o V60. Si no estás seguro, te recomendamos grano entero para conservar todo el aroma.',
+  },
+  {
+    q: '¿Cómo conservo el café en casa?',
+    a: 'Guárdalo en un lugar fresco, oscuro y cerrado herméticamente, lejos de humedad y olores fuertes. Evita la nevera: el café absorbe sabores.',
+  },
+  {
+    q: '¿Puedo devolver un producto?',
+    a: 'En una operación real ofreceríamos devolución si la bolsa llega sellada y en buen estado. En esta demo los pagos son simulados y no se aceptan devoluciones reales.',
+  },
+  {
+    q: '¿Los pagos de esta página son reales?',
+    a: 'No. Es una tienda demostrativa de portafolio: el checkout simula el pago y genera un número de orden de ejemplo. Nunca se procesa ningún cobro.',
+  },
+];
+
+const marqueeWords = ['Garzón, Huila', 'Tueste fresco', 'Café de especialidad', 'Cosecha a mano', 'Lotes pequeños'];
+
+function FaqItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean; onToggle: () => void }) {
+  return (
+    <div className="border-b border-forest-900/15">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex min-h-14 w-full items-center justify-between gap-4 py-5 text-left font-display text-lg font-medium text-forest-900 transition-colors hover:text-terracotta"
+      >
+        {q}
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full ring-1 ring-forest-900/25">
+          {open ? <Minus size={16} aria-hidden /> : <Plus size={16} aria-hidden />}
+        </span>
+      </button>
+      {open && <p className="max-w-2xl pb-6 text-sm leading-relaxed text-cocoa-700">{a}</p>}
+    </div>
+  );
+}
+
+function SectionLabel({ n, children }: { n: string; children: string }) {
+  return (
+    <p className="flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.28em] text-terracotta">
+      <span className="text-gold-dark">N.º {n}</span>
+      <span className="h-px w-10 bg-gold" aria-hidden />
+      {children}
+    </p>
+  );
+}
+
+export default function Home() {
+  const featured = products.filter((p) => p.isFeatured).slice(0, 4);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [marqueePaused, setMarqueePaused] = useState(false);
+  const reduced = usePrefersReducedMotion();
+  const mainRef = useRef<HTMLElement>(null);
+
+  // ── Animaciones GSAP de la portada (líneas, máscara de imagen, parallax) ──
+  useLayoutEffect(() => {
+    if (reduced || !mainRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: 'power4.out' }, delay: 1.1 });
+      tl.fromTo(
+        '.hero-line-inner',
+        { yPercent: 115 },
+        { yPercent: 0, duration: 1.05, stagger: 0.12 },
+      )
+        .fromTo(
+          '.hero-img-wrap',
+          { clipPath: 'inset(100% 0% 0% 0%)' },
+          { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.15, ease: 'power3.inOut' },
+          0.15,
+        )
+        .fromTo(
+          '.hero-fade',
+          { autoAlpha: 0, y: 24 },
+          { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.1 },
+          '-=0.55',
+        );
+
+      // Parallax sutil del hero (desplazamiento bajo)
+      gsap.to('.hero-img', {
+        yPercent: 10,
+        ease: 'none',
+        scrollTrigger: { trigger: '.hero-section', start: 'top top', end: 'bottom top', scrub: true },
+      });
+
+      // Línea del proceso que se dibuja con el scroll
+      gsap.fromTo(
+        '.process-progress',
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: '.process-list', start: 'top 78%', end: 'bottom 55%', scrub: true },
+        },
+      );
+
+      // Parallax leve en la foto de historia
+      gsap.fromTo(
+        '.story-parallax',
+        { yPercent: -8 },
+        {
+          yPercent: 8,
+          ease: 'none',
+          scrollTrigger: { trigger: '.story-parallax-wrap', start: 'top bottom', end: 'bottom top', scrub: true },
+        },
+      );
+    }, mainRef);
+
+    return () => ctx.revert();
+  }, [reduced]);
+
+  const gridClasses = [
+    'lg:col-span-5',
+    'lg:col-span-4 lg:mt-16',
+    'lg:col-span-3 lg:mt-32',
+    'lg:col-span-4 lg:col-start-9 lg:-mt-6',
+  ];
+
+  return (
+    <main ref={mainRef}>
+      {/* ── HERO EDITORIAL ─────────────────────────────────── */}
+      <section className="hero-section relative overflow-hidden bg-bone" aria-labelledby="hero-title">
+        <div className="mx-auto grid max-w-[1440px] gap-10 px-4 pb-16 pt-32 sm:px-6 lg:grid-cols-12 lg:gap-4 lg:px-10 lg:pb-24 lg:pt-40">
+          <div className="relative z-10 lg:col-span-7 lg:pr-6">
+            <p className="hero-fade flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.3em] text-terracotta">
+              <MapPin size={14} aria-hidden /> Garzón, Huila · Colombia
+              <span className="h-px flex-1 bg-forest-900/15" aria-hidden />
+            </p>
+
+            <h1
+              id="hero-title"
+              className="mt-7 font-display text-[clamp(3.1rem,9vw,7.4rem)] font-medium leading-[0.98] tracking-tight text-forest-950"
+            >
+              <span className="line-mask"><span className="hero-line-inner line-inner">El sabor</span></span>
+              <span className="line-mask"><span className="hero-line-inner line-inner">auténtico del</span></span>
+              <span className="line-mask">
+                <span className="hero-line-inner line-inner">
+                  café de <em className="font-medium italic text-terracotta">Garzón</em>
+                  <span className="text-gold">.</span>
+                </span>
+              </span>
+            </h1>
+
+            <p className="hero-fade mt-7 max-w-xl text-lg leading-relaxed text-cocoa-700">
+              Café de especialidad de altura, seleccionado a mano y tostado en pequeños lotes.
+              Origen que se saborea, trazabilidad que se cuenta en cada bolsa.
+            </p>
+
+            <div className="hero-fade mt-9 flex flex-wrap items-center gap-5">
+              <button
+                type="button"
+                onClick={() => navigate(routes.shop)}
+                className="btn-line group inline-flex min-h-14 items-center gap-2.5 rounded-full bg-terracotta px-8 text-base font-extrabold text-white transition-colors hover:bg-forest-900 active:scale-[0.98]"
+              >
+                Comprar café
+                <ArrowRight size={19} aria-hidden className="transition-transform duration-300 group-hover:translate-x-1" />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(routes.story)}
+                className="u-line inline-flex min-h-12 items-center text-sm font-extrabold text-forest-900"
+              >
+                Conocer nuestra historia
+              </button>
+            </div>
+
+            <dl className="hero-fade mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-forest-900/15 pt-6 text-sm font-bold text-forest-900">
+              <div className="flex items-center gap-2"><Award size={17} className="text-gold-dark" aria-hidden /> Tueste fresco por lote</div>
+              <div className="flex items-center gap-2"><Truck size={17} className="text-gold-dark" aria-hidden /> Envío gratis desde $120.000*</div>
+              <div className="flex items-center gap-2"><Star size={17} className="text-gold-dark" aria-hidden /> Notas reales de cata</div>
+            </dl>
+            <p className="hero-fade mt-2 text-[11px] text-cocoa-500">*Condiciones de ejemplo en esta demo.</p>
+          </div>
+
+          {/* Imagen protagonista con máscara de arco y parallax */}
+          <div className="relative lg:col-span-5">
+            <div className="hero-img-wrap overflow-hidden rounded-b-[2rem] rounded-t-[999px] lg:-mr-10">
+              <img
+                src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1400&q=80"
+                alt="Granos de café tostado junto a una taza de café de Garzón, Huila"
+                className="hero-img aspect-[4/5] w-full scale-110 object-cover lg:aspect-[3/4]"
+              />
+            </div>
+            {/* Sello circular giratorio */}
+            <div
+              aria-hidden
+              className="hero-fade absolute -left-4 bottom-8 hidden h-32 w-32 sm:block lg:-left-14"
+            >
+              <svg viewBox="0 0 120 120" className="h-full w-full animate-[spin_18s_linear_infinite] text-forest-900">
+                <defs>
+                  <path id="hero-seal-circle" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
+                </defs>
+                <circle cx="60" cy="60" r="59" fill="#F7F1E6" stroke="#0E2A1F" strokeOpacity="0.15" />
+                <text fontSize="11.5" letterSpacing="3.2" fill="currentColor" fontWeight="700">
+                  <textPath href="#hero-seal-circle">CAFÉ DE GARZÓN · HUILA · COLOMBIA ·</textPath>
+                </text>
+              </svg>
+              <span className="absolute inset-0 grid place-items-center text-terracotta">
+                <Coffee size={30} aria-hidden />
+              </span>
+            </div>
+            <p className="hero-fade mt-4 text-right text-[11px] font-bold uppercase tracking-[0.22em] text-cocoa-500 lg:mr-10">
+              Cosecha de altura — Huila
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── MARQUESINA ─────────────────────────────────────── */}
+      <div className="marquee-hover overflow-hidden bg-forest-950 py-4" aria-hidden>
+        <div className="marquee-track flex w-max items-center gap-10 pr-10">
+          {[0, 1].map((copy) => (
+            <span key={copy} className="flex items-center gap-10">
+              {marqueeWords.map((w) => (
+                <span key={w} className="flex items-center gap-10 whitespace-nowrap font-display text-lg italic text-cream">
+                  {w} <Coffee size={16} className="text-gold" aria-hidden />
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* ── PRODUCTOS DESTACADOS (grid editorial asimétrico) ── */}
+      <section className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:px-10 lg:py-28" aria-labelledby="destacados-title">
+        <Reveal>
+          <SectionLabel n="01">Del Huila a tu taza</SectionLabel>
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
+            <h2 id="destacados-title" className="max-w-2xl font-display text-5xl font-medium leading-[1.02] text-forest-950 sm:text-6xl">
+              Nuestros cafés <em className="italic text-terracotta">destacados</em>
+            </h2>
+            <button
+              type="button"
+              onClick={() => navigate(routes.shop)}
+              className="u-line group inline-flex min-h-12 items-center gap-2 text-sm font-extrabold text-forest-900"
+            >
+              Ver toda la tienda
+              <ArrowRight size={17} aria-hidden className="transition-transform group-hover:translate-x-1" />
+            </button>
+          </div>
+          <p className="mt-4 max-w-xl text-cocoa-700">
+            Cuatro orígenes para empezar: desde el insignia de la casa hasta el espresso de carácter.
+            Precios de ejemplo en COP.
+          </p>
+        </Reveal>
+
+        <div className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-12">
+          {featured.map((p, i) => (
+            <Reveal key={p.id} delay={i * 80} className={`${gridClasses[i] ?? ''} h-full`}>
+              <ProductCard product={p} large={i === 0} />
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ── EL RITUAL DEL CAFÉ (GSAP pinned, carga diferida) ── */}
+      <Suspense
+        fallback={
+          <section className="flex min-h-svh items-center justify-center bg-bone px-4 text-center">
+            <div>
+              <p className="font-display text-4xl font-medium italic text-forest-900">Sirviendo el café…</p>
+              <p className="mt-3 text-sm font-semibold text-cocoa-700">
+                Del origen de Garzón a tu taza, en cuatro etapas.
+              </p>
+            </div>
+          </section>
+        }
+      >
+        <RealisticRitual />
+      </Suspense>
+
+      {/* ── POR QUÉ AMASEE (filas editoriales numeradas) ───── */}
+      <section className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:px-10 lg:py-28" aria-labelledby="porque-title">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+          <Reveal>
+            <div className="lg:sticky lg:top-28">
+              <SectionLabel n="02">Hecho con oficio</SectionLabel>
+              <h2 id="porque-title" className="mt-4 font-display text-5xl font-medium leading-[1.05] text-forest-950 sm:text-6xl">
+                Por qué elegir <em className="italic text-terracotta">Amasee</em>
+              </h2>
+              <p className="mt-5 max-w-md leading-relaxed text-cocoa-700">
+                Sin intermediarios innecesarios y sin atajos: conocemos a las familias que cultivan
+                nuestro café y cuidamos cada paso hasta que la bolsa llega a tu puerta.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate(routes.story)}
+                className="u-line group mt-7 inline-flex min-h-12 items-center gap-2 text-sm font-extrabold text-forest-900"
+              >
+                Nuestra historia completa
+                <ArrowRight size={17} aria-hidden className="transition-transform group-hover:translate-x-1" />
+              </button>
+            </div>
+          </Reveal>
+
+          <div>
+            {benefits.map((b, i) => (
+              <Reveal key={b.title} delay={i * 70}>
+                <article className="group grid grid-cols-[3rem_1fr_auto] items-start gap-4 border-t border-forest-900/15 py-7 transition-colors last:border-b hover:bg-cream/70 sm:grid-cols-[4rem_1fr_auto] sm:px-4">
+                  <span className="font-display text-3xl font-medium text-sanddark transition-colors group-hover:text-gold-dark sm:text-4xl">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-2xl font-medium text-forest-950">{b.title}</h3>
+                    <p className="mt-2 max-w-lg text-sm leading-relaxed text-cocoa-700">{b.text}</p>
+                  </div>
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-forest-900 text-gold-light transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105">
+                    <b.icon size={22} aria-hidden />
+                  </span>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── PROCESO (línea que se dibuja) ───────────────────── */}
+      <section id="proceso" className="scroll-mt-24 bg-cream py-20 lg:py-28" aria-labelledby="proceso-title">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+          <Reveal>
+            <SectionLabel n="03">De la finca a tu taza</SectionLabel>
+            <h2 id="proceso-title" className="mt-4 max-w-3xl font-display text-5xl font-medium leading-[1.05] text-forest-950 sm:text-6xl">
+              Así nace cada bolsa <em className="italic text-terracotta">de Amasee</em>
+            </h2>
+          </Reveal>
+
+          <ol className="process-list relative mt-16 space-y-0 lg:max-w-3xl">
+            <span aria-hidden className="absolute bottom-2 left-[27px] top-2 w-px bg-forest-900/15" />
+            <span aria-hidden className="process-progress absolute bottom-2 left-[27px] top-2 w-px origin-top bg-gold" />
+            {processSteps.map((s, i) => (
+              <Reveal key={s.title} delay={Math.min(i, 3) * 60}>
+                <li className="group relative flex gap-6 py-7 sm:gap-10">
+                  <span className="relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-full bg-bone font-display text-lg font-semibold text-forest-900 ring-1 ring-forest-900/20 transition-colors group-hover:bg-forest-900 group-hover:text-gold-light">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <div className="flex flex-1 items-start justify-between gap-4 border-b border-forest-900/10 pb-7">
+                    <div>
+                      <h3 className="font-display text-2xl font-medium text-forest-950 sm:text-3xl">{s.title}</h3>
+                      <p className="mt-2 max-w-xl leading-relaxed text-cocoa-700">{s.text}</p>
+                    </div>
+                    <s.icon size={26} className="mt-1 shrink-0 text-gold-dark" aria-hidden />
+                  </div>
+                </li>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ── HISTORIA / CITA + CONTADORES ────────────────────── */}
+      <section className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:px-10 lg:py-28" aria-labelledby="historia-title">
+        <Reveal>
+          <blockquote className="mx-auto max-w-4xl text-center">
+            <Quote size={34} className="mx-auto text-gold" aria-hidden />
+            <p className="mt-5 font-display text-4xl font-medium italic leading-snug text-forest-950 sm:text-5xl">
+              “El café sabe a la tierra que lo crió. El nuestro sabe a Garzón.”
+            </p>
+            <cite className="mt-5 block text-xs font-extrabold uppercase tracking-[0.28em] text-cocoa-500 not-italic">
+              La familia Amasee (ejemplo)
+            </cite>
+          </blockquote>
+        </Reveal>
+
+        <div className="mt-16 grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <Reveal>
+            <div className="story-parallax-wrap relative overflow-hidden rounded-b-[2rem] rounded-t-[999px]">
+              <img
+                src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1400&q=80"
+                alt="Montañas verdes y valles cafeteros de altura en Colombia"
+                loading="lazy"
+                className="story-parallax aspect-[4/5] w-full scale-[1.15] object-cover sm:aspect-[3/3.4]"
+              />
+            </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <SectionLabel n="04">Nuestra historia</SectionLabel>
+            <h2 id="historia-title" className="mt-4 font-display text-5xl font-medium leading-[1.05] text-forest-950">
+              Café con nombre de tierra y apellido de familia
+            </h2>
+            <p className="mt-6 leading-relaxed text-cocoa-700">
+              Amasee nace en Garzón, Huila, donde el café no es solo un producto: es el saludo de la
+              mañana, el trabajo de generaciones y el orgullo de una región. Recorremos fincas
+              aliadas, conversamos con caficultores y seleccionamos los lotes que mejor representan
+              esta tierra.
+            </p>
+
+            <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-forest-900/15 pt-8">
+              <div>
+                <dd className="font-display text-4xl font-semibold text-forest-950 sm:text-5xl">
+                  <CountUp value={1750} suffix=" m" />
+                </dd>
+                <dt className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-cocoa-500">
+                  Altitud aprox.*
+                </dt>
+              </div>
+              <div>
+                <dd className="font-display text-4xl font-semibold text-forest-950 sm:text-5xl">
+                  <CountUp value={8} />
+                </dd>
+                <dt className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-cocoa-500">
+                  Orígenes en tienda
+                </dt>
+              </div>
+              <div>
+                <dd className="font-display text-4xl font-semibold text-forest-950 sm:text-5xl">
+                  <CountUp value={100} suffix=" %" />
+                </dd>
+                <dt className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-cocoa-500">
+                  Tueste en lotes pequeños
+                </dt>
+              </div>
+            </dl>
+            <p className="mt-3 text-[11px] text-cocoa-500">*Dato de ejemplo en esta demo.</p>
+
+            <button
+              type="button"
+              onClick={() => navigate(routes.story)}
+              className="btn-line group mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-forest-900 px-7 text-sm font-extrabold text-cream transition-colors hover:bg-terracotta active:scale-95"
+            >
+              Conocer la historia completa
+              <ArrowRight size={17} aria-hidden className="transition-transform group-hover:translate-x-1" />
+            </button>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── TESTIMONIOS (marquesina pausable) ───────────────── */}
+      <section className="overflow-hidden bg-cream py-20 lg:py-28" aria-labelledby="testimonios-title">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+          <Reveal>
+            <div className="flex flex-wrap items-end justify-between gap-5">
+              <div>
+                <SectionLabel n="05">Lo que dicen nuestros clientes</SectionLabel>
+                <h2 id="testimonios-title" className="mt-4 font-display text-5xl font-medium text-forest-950 sm:text-6xl">
+                  Voces <em className="italic text-terracotta">de la taza</em>
+                </h2>
+                <p className="mt-3 text-sm font-semibold text-cocoa-500">
+                  Testimonios de ejemplo, demostrativos.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMarqueePaused((v) => !v)}
+                aria-pressed={marqueePaused}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest-900 px-5 text-sm font-extrabold text-cream transition hover:bg-terracotta active:scale-95"
+              >
+                {marqueePaused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
+                {marqueePaused ? 'Reanudar' : 'Pausar reseñas'}
+              </button>
+            </div>
+          </Reveal>
+        </div>
+
+        <Reveal className="mt-12">
+          <div
+            className={`marquee-hover overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] ${
+              marqueePaused ? 'marquee-paused' : ''
+            }`}
+          >
+            <div className="marquee-track flex w-max gap-5 pr-5" style={{ animationDuration: '68s' }}>
+              {[0, 1].map((copy) => (
+                <div key={copy} className="flex gap-5 pr-5" aria-hidden={copy === 1}>
+                  {testimonials.map((t) => (
+                    <figure
+                      key={t.name}
+                      className="flex w-[320px] shrink-0 flex-col rounded-[1.75rem] bg-bone p-7 ring-1 ring-forest-900/10"
+                    >
+                      <span className="flex gap-0.5" aria-label="Calificación de 5 de 5 estrellas (ejemplo)">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <Star key={n} size={15} className="fill-gold text-gold" aria-hidden />
+                        ))}
+                      </span>
+                      <blockquote className="mt-4 flex-1 font-display text-lg italic leading-snug text-forest-950">
+                        «{t.quote}»
+                      </blockquote>
+                      <figcaption className="mt-6 border-t border-forest-900/10 pt-4 text-sm font-extrabold text-forest-900">
+                        {t.name}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ── FAQ ─────────────────────────────────────────────── */}
+      <section className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:px-10 lg:py-28" aria-labelledby="faq-title">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+          <Reveal>
+            <div className="lg:sticky lg:top-28">
+              <SectionLabel n="06">Antes de tu primera taza</SectionLabel>
+              <h2 id="faq-title" className="mt-4 font-display text-5xl font-medium leading-[1.05] text-forest-950 sm:text-6xl">
+                Preguntas frecuentes
+              </h2>
+              <p className="mt-5 max-w-md leading-relaxed text-cocoa-700">
+                Origen, envíos, molienda y conservación: todo lo que necesitas saber para disfrutar
+                Amasee desde el primer sorbo.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate(routes.contact)}
+                className="btn-line mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-terracotta px-6 text-sm font-extrabold text-white transition-colors hover:bg-forest-900 active:scale-95"
+              >
+                <HeartHandshake size={18} aria-hidden /> Preguntar por WhatsApp
+              </button>
+            </div>
+          </Reveal>
+          <div>
+            {faqs.map((f, i) => (
+              <Reveal key={f.q} delay={Math.min(i, 3) * 50}>
+                <FaqItem q={f.q} a={f.a} open={openFaq === i} onToggle={() => setOpenFaq(openFaq === i ? null : i)} />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA FINAL ───────────────────────────────────────── */}
+      <section className="px-4 pb-20 sm:px-6 lg:px-10 lg:pb-28" aria-labelledby="cta-title">
+        <Reveal>
+          <div className="grain relative mx-auto max-w-[1440px] overflow-hidden rounded-[2.5rem] bg-forest-950">
+            <img
+              src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1800&q=80"
+              alt=""
+              aria-hidden
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover opacity-25"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-forest-950/95 via-forest-950/70 to-transparent" />
+            <div className="relative max-w-3xl px-6 py-16 sm:px-12 lg:py-24">
+              <SectionLabel n="07">Tu próxima taza empieza en Garzón</SectionLabel>
+              <h2 id="cta-title" className="mt-5 font-display text-5xl font-medium leading-[1.05] text-cream sm:text-6xl">
+                Lleva a casa el café que cuenta la <em className="italic text-gold-light">historia del Huila</em>
+              </h2>
+              <p className="mt-5 max-w-xl text-cream/80">
+                Elige tu origen favorito, ajusta la molienda y recíbelo en tu puerta. Tueste fresco, de verdad.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate(routes.shop)}
+                className="btn-line group mt-9 inline-flex min-h-14 items-center gap-2.5 rounded-full bg-gold px-9 text-base font-extrabold text-forest-950 transition-colors hover:bg-cream active:scale-[0.98]"
+              >
+                Comprar café ahora
+                <ArrowRight size={19} aria-hidden className="transition-transform group-hover:translate-x-1" />
+              </button>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+    </main>
+  );
+}
