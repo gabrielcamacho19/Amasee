@@ -18,10 +18,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-        with:
-          ref: main
+      # actions/checkout no soporta aún repos SHA-256 ("mismatched algorithms"):
+      # se clona manualmente con git en formato sha256.
+      - name: Clonar el repositorio (SHA-256)
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          git fetch --depth 1 origin main
+          git checkout -f FETCH_HEAD
+          git rev-parse --show-object-format
 
       - name: Configurar Node
         uses: actions/setup-node@v4
