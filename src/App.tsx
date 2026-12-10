@@ -68,18 +68,53 @@ export default function App() {
   const routeKey = JSON.stringify(route);
 
   // ── Scroll suave con Lenis (se omite con movimiento reducido) ──
+  // Integración oficial Lenis ↔ GSAP: el ticker de GSAP impulsa a Lenis
+  // y ScrollTrigger se actualiza en cada frame de scroll. Sin esto, el
+  // pin del ritual se desincroniza del scroll suave en el sitio público.
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
     setLenis(lenis);
+
+    let cancelled = false;
     let raf = 0;
+    let tickerFn: ((time: number) => void) | null = null;
+    let onScroll: (() => void) | null = null;
+    let gsapRef: { ticker: { add: (fn: (time: number) => void) => void; remove: (fn: (time: number) => void) => void; lagSmoothing: (v: number) => void } } | null = null;
+
+    // Bucle propio mientras GSAP carga (dinámico, no bloquea el bundle inicial)
     const loop = (time: number) => {
       lenis.raf(time);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
+
+    void (async () => {
+      try {
+        const gsapMod = await import('gsap');
+        const { ScrollTrigger } = await import('gsap/ScrollTrigger');
+        if (cancelled) return;
+        const gsap = gsapMod.default;
+        gsap.registerPlugin(ScrollTrigger);
+        gsapRef = gsap;
+        onScroll = () => ScrollTrigger.update();
+        lenis.on('scroll', onScroll);
+        tickerFn = (time: number) => {
+          lenis.raf(time * 1000);
+        };
+        gsap.ticker.add(tickerFn);
+        gsap.ticker.lagSmoothing(0);
+        cancelAnimationFrame(raf);
+      } catch {
+        /* si GSAP falla, el bucle propio de arriba sigue impulsando a Lenis */
+      }
+    })();
+
     return () => {
+      cancelled = true;
       cancelAnimationFrame(raf);
+      if (gsapRef && tickerFn) gsapRef.ticker.remove(tickerFn);
+      if (onScroll) lenis.off('scroll', onScroll);
       lenis.destroy();
       setLenis(null);
     };
