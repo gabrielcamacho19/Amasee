@@ -61,12 +61,48 @@ const benefits = [
 ];
 
 const processSteps = [
-  { icon: Sprout, title: 'Cultivo', text: 'Café de altura en suelos ricos y clima estable del Huila, con sombra y cuidado constante.' },
-  { icon: Coffee, title: 'Recolección', text: 'Recogemos a mano, solo cerezas maduras, en su punto exacto de dulzor.' },
-  { icon: Leaf, title: 'Beneficio', text: 'Despulpado, fermentación controlada y lavado para una taza limpia y dulce.' },
-  { icon: PackageCheck, title: 'Secado', text: 'Secado lento al sol o en camas africanas hasta el punto justo de humedad.' },
-  { icon: Flame, title: 'Tueste artesanal', text: 'Tueste en lotes pequeños, buscando el perfil de cada origen sin quemar su esencia.' },
-  { icon: PackageCheck, title: 'Empaque', text: 'Bolsa sellada con válvula de desgasificación y fecha de tueste. Listo para tu cocina.' },
+  {
+    icon: Sprout,
+    title: 'Cultivo',
+    text: 'Café de altura en suelos ricos y clima estable del Huila, con sombra y cuidado constante.',
+    img: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=600&q=80',
+    alt: 'Montañas verdes cafeteras del Huila bañadas por la luz del amanecer',
+  },
+  {
+    icon: Coffee,
+    title: 'Recolección',
+    text: 'Recogemos a mano, solo cerezas maduras, en su punto exacto de dulzor.',
+    img: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=600&q=80',
+    alt: 'Granos de café recién recolectados junto a una taza de café',
+  },
+  {
+    icon: Leaf,
+    title: 'Beneficio',
+    text: 'Despulpado, fermentación controlada y lavado para una taza limpia y dulce.',
+    img: 'https://images.unsplash.com/photo-1524350876685-274059332603?auto=format&fit=crop&w=600&q=80',
+    alt: 'Agua pasando sobre café en un método de filtrado por goteo',
+  },
+  {
+    icon: PackageCheck,
+    title: 'Secado',
+    text: 'Secado lento al sol o en camas africanas hasta el punto justo de humedad.',
+    img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80',
+    alt: 'Granos de café secándose junto a una libreta de registro de cosecha',
+  },
+  {
+    icon: Flame,
+    title: 'Tueste artesanal',
+    text: 'Tueste en lotes pequeños, buscando el perfil de cada origen sin quemar su esencia.',
+    img: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80',
+    alt: 'Café recién tostado servido en taza oscura',
+  },
+  {
+    icon: PackageCheck,
+    title: 'Empaque',
+    text: 'Bolsa sellada con válvula de desgasificación y fecha de tueste. Listo para tu cocina.',
+    img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80',
+    alt: 'Taza de café lista junto a granos tostados, empaque artesanal Amasee',
+  },
 ];
 
 const testimonials = [
@@ -531,7 +567,12 @@ export default function Home() {
                       <h3 className="font-display text-2xl font-medium text-forest-950 sm:text-3xl">{s.title}</h3>
                       <p className="mt-2 max-w-xl leading-relaxed text-cocoa-700">{s.text}</p>
                     </div>
-                    <s.icon size={26} className="mt-1 shrink-0 text-gold-dark" aria-hidden />
+                    <img
+                      src={s.img}
+                      alt={s.alt}
+                      loading="lazy"
+                      className="hidden h-28 w-24 shrink-0 rounded-b-2xl rounded-t-full object-cover shadow-card transition-transform duration-700 group-hover:scale-105 sm:block lg:h-36 lg:w-28"
+                    />
                   </div>
                 </li>
               </Reveal>
