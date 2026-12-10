@@ -1,0 +1,106 @@
+[
+  {
+    "id": "origen-garzon",
+    "name": "Amasee Origen Garzón",
+    "description": "Café de altura con final dulce a chocolate y panela. El equilibrio perfecto de la casa.",
+    "notes": ["Chocolate", "Panela", "Frutos rojos"],
+    "methods": ["Filtrado", "Espresso", "Prensa francesa"],
+    "intensity": 3,
+    "presentations": [
+      { "label": "250 g", "price": 32000 },
+      { "label": "500 g", "price": 58000 },
+      { "label": "1 kg", "price": 109000 }
+    ]
+  },
+  {
+    "id": "reserva-especial",
+    "name": "Amasee Reserva Especial",
+    "description": "Tueste medio de cuerpo cremoso, con notas caramelizadas y final suave a vainilla.",
+    "notes": ["Caramelo", "Vainilla", "Cuerpo cremoso"],
+    "methods": ["Prensa francesa", "Filtrado", "Espresso con leche"],
+    "intensity": 3,
+    "presentations": [
+      { "label": "250 g", "price": 38000 },
+      { "label": "500 g", "price": 69000 },
+      { "label": "1 kg", "price": 129000 }
+    ]
+  },
+  {
+    "id": "espresso-huila",
+    "name": "Amasee Espresso Huila",
+    "description": "Tueste pensado para espresso: cuerpo alto, crema espesa y notas a cacao.",
+    "notes": ["Cacao", "Nuez tostada", "Crema densa"],
+    "methods": ["Espresso", "Moka", "Espresso con leche"],
+    "intensity": 5,
+    "presentations": [
+      { "label": "250 g", "price": 34000 },
+      { "label": "500 g", "price": 62000 },
+      { "label": "1 kg", "price": 116000 }
+    ]
+  },
+  {
+    "id": "filtrado-suave",
+    "name": "Amasee Filtrado Suave",
+    "description": "Perfil ligero y luminoso para V60 o Chemex: flores blancas y frutas amarillas.",
+    "notes": ["Floral", "Fruta amarilla", "Miel"],
+    "methods": ["V60", "Chemex", "Filtrado"],
+    "intensity": 2,
+    "presentations": [
+      { "label": "250 g", "price": 36000 },
+      { "label": "500 g", "price": 65000 },
+      { "label": "1 kg", "price": 122000 }
+    ]
+  },
+  {
+    "id": "tueste-oscuro",
+    "name": "Amasee Tueste Oscuro",
+    "description": "Para amantes del café fuerte: cuerpo robusto, cacao oscuro y final intenso.",
+    "notes": ["Cacao oscuro", "Nueces", "Final intenso"],
+    "methods": ["Espresso", "Moka", "Prensa francesa"],
+    "intensity": 5,
+    "presentations": [
+      { "label": "250 g", "price": 30000 },
+      { "label": "500 g", "price": 54000 },
+      { "label": "1 kg", "price": 102000 }
+    ]
+  },
+  {
+    "id": "seleccion-finca",
+    "name": "Amasee Selección de Finca",
+    "description": "Microlote trazable de una sola finca aliada, en cantidades mínimas. Edición limitada.",
+    "notes": ["Panela", "Frutos rojos", "Especias dulces"],
+    "methods": ["Filtrado", "V60", "Chemex"],
+    "intensity": 4,
+    "presentations": [
+      { "label": "250 g", "price": 52000 },
+      { "label": "500 g", "price": 95000 },
+      { "label": "1 kg", "price": 178000 }
+    ]
+  },
+  {
+    "id": "madrugada-andina",
+    "name": "Amasee Madrugada Andina",
+    "description": "Notas cítricas y de miel en tueste claro, ideal para filtrados y cold brew suave.",
+    "notes": ["Cítricos", "Miel", "Jazmín"],
+    "methods": ["Filtrado", "Cold brew", "V60"],
+    "intensity": 2,
+    "presentations": [
+      { "label": "250 g", "price": 33000 },
+      { "label": "500 g", "price": 60000 },
+      { "label": "1 kg", "price": 112000 }
+    ]
+  },
+  {
+    "id": "herencia-huilense",
+    "name": "Amasee Herencia Huilense",
+    "description": "Perfil clásico colombiano: dulce, redondo y familiar, con selección de especialidad.",
+    "notes": ["Panela", "Chocolate con leche", "Toque especiado"],
+    "methods": ["Filtrado", "Prensa francesa", "Espresso"],
+    "intensity": 3,
+    "presentations": [
+      { "label": "250 g", "price": 28000 },
+      { "label": "500 g", "price": 51000 },
+      { "label": "1 kg", "price": 96000 }
+    ]
+  }
+]
