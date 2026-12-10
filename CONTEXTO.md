@@ -428,10 +428,9 @@ tienda; medios de pago de confianza en footer/club; y **Club Amasee** con captur
 la orden (columna `orders.discount`; envío gratis según subtotal ya descontado). JSON-LD
 Organization/WebSite en `index.html` para SEO. Todo lo promocional va etiquetado como ejemplo.
 Efectos ambientales de café en toda la web (vapor ascendente en hero/tarjetas/pack/historia/footer y
-granos flotantes en secciones, vía `src/components/CoffeeFx.tsx`) y toggle **«Efectos»** en la navbar:
-fuerza el movimiento completo aunque el SO pida reducido (o lo apaga), persistido en
-`localStorage` (`amasee-motion-pref`, aplicado en `main.tsx` antes del primer render y respetado por
-`prefersReducedMotion()`/Lenis). Integración Lenis↔GSAP oficial en `App.tsx` (ticker de GSAP impulsa a
+granos flotantes en secciones, vía `src/components/CoffeeFx.tsx`). **Efectos siempre activos**
+(decisión del proyecto): `main.tsx` fija `data-motion="full"` y `prefersReducedMotion()` devuelve
+falso, así las animaciones corren también si el SO pide movimiento reducido. Integración Lenis↔GSAP oficial en `App.tsx` (ticker de GSAP impulsa a
 Lenis + `ScrollTrigger.update` en scroll, carga dinámica) para que el pin del ritual no se desincronice
 del scroll suave. En móvil el canvas del ritual usa **encuadre focal en la taza** (crop 4:3, zoom ×1.38)
 y la ficha de producto tiene **barra fija de compra** con precio dinámico; las tarjetas usan imágenes
