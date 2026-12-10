@@ -4,6 +4,33 @@ import { site } from '../config/site';
 import { useCart } from '../context/CartContext';
 import { navigate, routes, type Route } from '../lib/router';
 import { scrollToTarget } from '../lib/scroll';
+import { usePrefersReducedMotion } from '../lib/motion';
+
+const announcements = [
+  'Envío gratis en compras desde $120.000 · Ejemplo',
+  'Club Amasee: 10% en tu primera compra con el código HOLA10',
+  'Tueste fresco cada semana en Garzón, Huila',
+];
+
+/** Barra superior de anuncios rotativos (marketing). Estática si hay movimiento reducido. */
+function AnnouncementBar() {
+  const reduced = usePrefersReducedMotion();
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    if (reduced) return;
+    const t = setInterval(() => setIdx((i) => (i + 1) % announcements.length), 4000);
+    return () => clearInterval(t);
+  }, [reduced]);
+
+  return (
+    <div className="flex h-9 items-center justify-center bg-forest-950 px-4" aria-live="off">
+      <p key={idx} className="animate-fadeUp truncate text-[11px] font-extrabold uppercase tracking-[0.18em] text-gold-light">
+        {announcements[idx]}
+      </p>
+    </div>
+  );
+}
 
 const links = [
   { label: 'Inicio', href: routes.home, route: 'home' },
@@ -103,6 +130,7 @@ export default function Navbar({ route }: { route: Route }) {
         solid && !menuOpen ? 'bg-cream/90 shadow-[0_1px_0_rgba(14,42,31,0.08)] backdrop-blur' : 'bg-transparent'
       } ${menuOpen ? 'pointer-events-none' : ''}`}
     >
+      <AnnouncementBar />
       <nav
         className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
         aria-label="Navegación principal"

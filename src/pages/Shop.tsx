@@ -193,6 +193,11 @@ export default function Shop() {
           </div>
         </div>
 
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full bg-forest-900 px-5 py-3 text-center text-xs font-extrabold text-cream sm:text-sm">
+          <span className="text-gold-light">Club Amasee:</span>
+          <span>usa el código <span className="rounded-md bg-gold px-2 py-0.5 font-mono text-forest-950">HOLA10</span> y recibe 10% en el checkout (ejemplo)</span>
+        </div>
+
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-bold text-cocoa-700" role="status">
             {results.length} {results.length === 1 ? 'café encontrado' : 'cafés encontrados'}

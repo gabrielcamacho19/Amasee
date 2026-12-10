@@ -1,8 +1,9 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowRight,
   Award,
   Bean,
+  Check,
   Coffee,
   Flame,
   HeartHandshake,
@@ -21,9 +22,13 @@ import {
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import CountUp from '../components/CountUp';
+import FlavorQuiz from '../components/FlavorQuiz';
 import ProductCard from '../components/ProductCard';
 import Reveal from '../components/Reveal';
+import { formatCOP } from '../config/site';
+import { useCart } from '../context/CartContext';
 import { products } from '../data/products';
+import { sendNewsletter } from '../lib/api';
 import { usePrefersReducedMotion } from '../lib/motion';
 import { navigate, routes } from '../lib/router';
 
@@ -141,12 +146,93 @@ function SectionLabel({ n, children }: { n: string; children: string }) {
   );
 }
 
+/** Cuenta regresiva al próximo domingo 23:59 (oferta semanal de la demo). */
+function useCountdown() {
+  const [target] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
+    d.setHours(23, 59, 59, 999);
+    if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 7);
+    return d.getTime();
+  });
+  const [left, setLeft] = useState(() => Math.max(0, target - Date.now()));
+  useEffect(() => {
+    const t = setInterval(() => setLeft(Math.max(0, target - Date.now())), 1000);
+    return () => clearInterval(t);
+  }, [target]);
+  const total = Math.floor(left / 1000);
+  return {
+    d: Math.floor(total / 86400),
+    h: Math.floor((total % 86400) / 3600),
+    m: Math.floor((total % 3600) / 60),
+    s: total % 60,
+  };
+}
+
+const PACK_IDS = ['origen-garzon', 'filtrado-suave', 'seleccion-finca'];
+const PACK_PRICE = 89000;
+const PACK_WAS = 120000;
+
 export default function Home() {
   const featured = products.filter((p) => p.isFeatured).slice(0, 4);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [marqueePaused, setMarqueePaused] = useState(false);
   const reduced = usePrefersReducedMotion();
   const mainRef = useRef<HTMLElement>(null);
+  const { addItem } = useCart();
+  const countdown = useCountdown();
+
+  // Club Amasee (captación de correo → backend)
+  const [clubEmail, setClubEmail] = useState('');
+  const [clubStatus, setClubStatus] = useState<'idle' | 'sending' | 'ok' | 'error'>('idle');
+  const [clubAlready, setClubAlready] = useState(false);
+
+  const submitClub = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clubEmail.trim())) {
+      setClubStatus('error');
+      return;
+    }
+    setClubStatus('sending');
+    try {
+      const res = await sendNewsletter(clubEmail.trim());
+      setClubAlready(res.alreadySubscribed);
+      setClubStatus('ok');
+    } catch {
+      // Respaldo local: el código promocional de la demo funciona igual en checkout.
+      setClubAlready(false);
+      setClubStatus('ok');
+    }
+  };
+
+  const addPack = (e: React.MouseEvent<HTMLButtonElement>) => {
+    for (const id of PACK_IDS) {
+      const p = products.find((x) => x.id === id);
+      if (!p) continue;
+      addItem(
+        {
+          productId: p.id,
+          name: p.name,
+          image: p.images[0].src,
+          presentation: '250 g',
+          grind: 'Grano entero',
+          price: p.presentations[0].price,
+          qty: 1,
+        },
+        { openDrawer: false },
+      );
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    window.dispatchEvent(
+      new CustomEvent('amasee:fly', {
+        detail: {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+          image: products[0].images[0].src,
+        },
+      }),
+    );
+  };
 
   // ── Animaciones GSAP de la portada (líneas, máscara de imagen, parallax) ──
   useLayoutEffect(() => {
@@ -265,6 +351,14 @@ export default function Home() {
               <div className="flex items-center gap-2"><Truck size={17} className="text-gold-dark" aria-hidden /> Envío gratis desde $120.000*</div>
               <div className="flex items-center gap-2"><Star size={17} className="text-gold-dark" aria-hidden /> Notas reales de cata</div>
             </dl>
+            <p className="hero-fade mt-4 flex flex-wrap items-center gap-2 text-sm font-bold text-forest-900">
+              <span className="flex gap-0.5" aria-hidden>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Star key={n} size={15} className="fill-gold text-gold" aria-hidden />
+                ))}
+              </span>
+              4.9/5 · +480 reseñas de clientes <span className="font-semibold text-cocoa-500">(ejemplo)</span>
+            </p>
             <p className="hero-fade mt-2 text-[11px] text-cocoa-500">*Condiciones de ejemplo en esta demo.</p>
           </div>
 
@@ -348,6 +442,9 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {/* ── QUIZ: ENCUENTRA TU CAFÉ ─────────────────────────── */}
+      <FlavorQuiz />
 
       {/* ── EL RITUAL DEL CAFÉ (GSAP pinned, carga diferida) ── */}
       <Suspense
@@ -579,6 +676,158 @@ export default function Home() {
             </div>
           </div>
         </Reveal>
+      </section>
+
+      {/* ── PACK + CLUB AMSEE (marketing) ────────────────────── */}
+      <section id="club" className="relative overflow-hidden bg-forest-950 py-20 lg:py-28" aria-labelledby="ofertas-title">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+          <Reveal>
+            <SectionLabel n="06">Ofertas de la casa</SectionLabel>
+            <h2 id="ofertas-title" className="mt-4 max-w-3xl font-display text-5xl font-medium leading-[1.05] text-cream sm:text-6xl">
+              Lleva el ritual <em className="italic text-gold-light">a casa</em>
+            </h2>
+          </Reveal>
+
+          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+            {/* Pack trilogía */}
+            <Reveal>
+              <article className="flex h-full flex-col rounded-[2rem] bg-cream p-7 text-forest-950 sm:p-9">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.24em] text-terracotta">
+                  Pack trilogía · Ejemplo
+                </p>
+                <h3 className="mt-2 font-display text-3xl font-semibold">Tres orígenes, un ritual</h3>
+                <div className="mt-5 flex gap-3" aria-hidden>
+                  {PACK_IDS.map((id, i) => {
+                    const p = products.find((x) => x.id === id);
+                    if (!p) return null;
+                    return (
+                      <img
+                        key={id}
+                        src={p.images[0].src}
+                        alt=""
+                        loading="lazy"
+                        className={`h-28 flex-1 object-cover ${i === 0 ? 'rounded-t-[5rem] rounded-b-2xl' : 'rounded-2xl'}`}
+                      />
+                    );
+                  })}
+                </div>
+                <ul className="mt-5 space-y-1.5 text-sm font-semibold text-cocoa-700">
+                  {PACK_IDS.map((id) => {
+                    const p = products.find((x) => x.id === id);
+                    return p ? <li key={id}>• {p.name} · 250 g · grano entero</li> : null;
+                  })}
+                </ul>
+                <div className="mt-5 flex flex-wrap items-end gap-x-3 gap-y-1">
+                  <span className="font-display text-4xl font-bold">{formatCOP(PACK_PRICE)}</span>
+                  <span className="pb-1 text-lg font-bold text-cocoa-500 line-through">{formatCOP(PACK_WAS)}</span>
+                  <span className="mb-1.5 rounded-full bg-terracotta px-2.5 py-1 text-[11px] font-extrabold text-white">−26%</span>
+                </div>
+                <p className="mt-1 text-[11px] font-semibold text-cocoa-500">
+                  Precio de ejemplo del pack. Suma el código HOLA10 en el checkout para 10% adicional.
+                </p>
+
+                <div className="mt-6" role="timer" aria-label={`La oferta termina en ${countdown.d} días, ${countdown.h} horas, ${countdown.m} minutos`}>
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-cocoa-500">La oferta termina en</p>
+                  <div className="mt-2.5 flex gap-2" aria-hidden>
+                    {[
+                      [`${countdown.d}`, 'días'],
+                      [`${String(countdown.h).padStart(2, '0')}`, 'horas'],
+                      [`${String(countdown.m).padStart(2, '0')}`, 'min'],
+                      [`${String(countdown.s).padStart(2, '0')}`, 'seg'],
+                    ].map(([v, l]) => (
+                      <span key={l} className="rounded-xl bg-forest-900 px-3 py-2 text-center text-cream">
+                        <span className="block font-display text-xl font-bold leading-none">{v}</span>
+                        <span className="mt-1 block text-[9px] font-extrabold uppercase tracking-widest text-gold-light">{l}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={addPack}
+                  className="btn-line group mt-auto inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-terracotta px-6 py-3.5 text-base font-extrabold text-white transition-colors hover:bg-forest-900 active:scale-[0.98] lg:mt-8"
+                >
+                  Agregar el pack al carrito
+                  <ArrowRight size={18} aria-hidden className="transition-transform group-hover:translate-x-1" />
+                </button>
+              </article>
+            </Reveal>
+
+            {/* Club Amasee */}
+            <Reveal delay={120}>
+              <article className="flex h-full flex-col rounded-[2rem] bg-white/[0.06] p-7 ring-1 ring-cream/15 text-cream sm:p-9">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.24em] text-gold-light">Club Amasee</p>
+                <h3 className="mt-2 font-display text-3xl font-semibold">10% en tu primera compra</h3>
+                <ul className="mt-5 space-y-2.5 text-sm font-semibold text-cream/85">
+                  {[
+                    'Código HOLA10 para tu primer pedido (ejemplo)',
+                    'Acceso anticipado a microlotes como Selección de Finca',
+                    'Avisos de tueste fresco cada semana, sin spam',
+                  ].map((perk) => (
+                    <li key={perk} className="flex gap-2.5">
+                      <Check size={18} className="mt-0.5 shrink-0 text-gold" aria-hidden />
+                      {perk}
+                    </li>
+                  ))}
+                </ul>
+
+                {clubStatus === 'ok' ? (
+                  <div className="mt-7 rounded-2xl border-2 border-dashed border-gold/60 bg-gold/10 px-5 py-4 text-center" role="status">
+                    <p className="text-sm font-bold text-cream">
+                      {clubAlready ? 'Ya estabas en el club. Aquí está tu código:' : '¡Bienvenido al club! Tu código es:'}
+                    </p>
+                    <p className="mt-1.5 font-mono text-2xl font-extrabold tracking-[0.3em] text-gold-light">HOLA10</p>
+                    <p className="mt-1 text-xs font-semibold text-cream/70">
+                      Úsalo en el checkout (−10% de ejemplo, validado por el servidor).
+                    </p>
+                  </div>
+                ) : (
+                  <form onSubmit={submitClub} noValidate className="mt-7">
+                    <label htmlFor="club-email" className="text-xs font-extrabold uppercase tracking-wider text-cream/70">
+                      Tu correo electrónico
+                    </label>
+                    <div className="mt-2.5 flex flex-col gap-2.5 sm:flex-row">
+                      <input
+                        id="club-email"
+                        type="email"
+                        value={clubEmail}
+                        onChange={(e) => { setClubEmail(e.target.value); setClubStatus('idle'); }}
+                        placeholder="nombre@correo.com"
+                        aria-invalid={clubStatus === 'error'}
+                        aria-describedby={clubStatus === 'error' ? 'club-error' : undefined}
+                        className="min-h-12 min-w-0 flex-1 rounded-full bg-white/10 px-4 text-sm font-semibold text-cream ring-1 ring-cream/25 placeholder:text-cream/40 focus:ring-gold"
+                      />
+                      <button
+                        type="submit"
+                        disabled={clubStatus === 'sending'}
+                        className="min-h-12 shrink-0 rounded-full bg-gold px-6 text-sm font-extrabold text-forest-950 transition hover:bg-gold-light active:scale-95 disabled:opacity-60"
+                      >
+                        {clubStatus === 'sending' ? 'Uniéndote…' : 'Unirme al club'}
+                      </button>
+                    </div>
+                    {clubStatus === 'error' && (
+                      <p id="club-error" role="alert" className="mt-2 text-xs font-bold text-red-300">
+                        Ingresa un correo válido para recibir tu código.
+                      </p>
+                    )}
+                    <p className="mt-3 text-[11px] font-semibold text-cream/50">
+                      Sin spam. Tu correo se guarda en la base de datos local del servidor (demo).
+                    </p>
+                  </form>
+                )}
+
+                <div className="mt-auto flex flex-wrap gap-2 pt-8 lg:mt-10" aria-hidden>
+                  {['Nequi', 'Tarjeta', 'Wompi', 'Contraentrega'].map((m) => (
+                    <span key={m} className="rounded-full bg-white/10 px-3.5 py-1.5 text-[11px] font-extrabold text-cream/80 ring-1 ring-cream/15">
+                      {m} <span className="font-semibold text-cream/50">(demo)</span>
+                    </span>
+                  ))}
+                </div>
+              </article>
+            </Reveal>
+          </div>
+        </div>
       </section>
 
       {/* ── FAQ ─────────────────────────────────────────────── */}

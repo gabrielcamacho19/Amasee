@@ -294,6 +294,18 @@ export const products: Product[] = [
 
 export const getProduct = (id: string) => products.find((p) => p.id === id);
 
+/** Ratings y conteos de reseñas — de EJEMPLO (demo: sin reseñas verificadas reales). */
+export const productRatings: Record<string, { rating: number; reviews: number }> = {
+  'origen-garzon': { rating: 4.9, reviews: 312 },
+  'reserva-especial': { rating: 4.8, reviews: 186 },
+  'espresso-huila': { rating: 4.9, reviews: 274 },
+  'filtrado-suave': { rating: 4.7, reviews: 143 },
+  'tueste-oscuro': { rating: 4.8, reviews: 201 },
+  'seleccion-finca': { rating: 5.0, reviews: 96 },
+  'madrugada-andina': { rating: 4.7, reviews: 88 },
+  'herencia-huilense': { rating: 4.8, reviews: 230 },
+};
+
 export const relatedProducts = (product: Product, count = 3): Product[] =>
   products
     .filter((p) => p.id !== product.id)

@@ -70,9 +70,26 @@ export default function Checkout() {
     localFallback?: boolean;
   } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [promoInput, setPromoInput] = useState('');
+  const [promoApplied, setPromoApplied] = useState(false);
+  const [promoError, setPromoError] = useState('');
 
-  const shippingCost = subtotal === 0 || subtotal >= shipping.freeAbove ? 0 : shipping.cost;
-  const total = subtotal + shippingCost;
+  const discount = promoApplied ? Math.round(subtotal * 0.1) : 0;
+  const discountedSubtotal = subtotal - discount;
+  const shippingCost =
+    discountedSubtotal === 0 || discountedSubtotal >= shipping.freeAbove ? 0 : shipping.cost;
+  const total = discountedSubtotal + shippingCost;
+
+  const applyPromo = () => {
+    const code = promoInput.trim().toUpperCase();
+    if (code === 'HOLA10') {
+      setPromoApplied(true);
+      setPromoError('');
+    } else {
+      setPromoApplied(false);
+      setPromoError('Código no válido. En esta demo prueba con HOLA10.');
+    }
+  };
 
   const summary = useMemo(
     () => ({ items: items.length, distinct: new Set(items.map((i) => i.key)).size }),
@@ -105,6 +122,7 @@ export default function Checkout() {
           qty: i.qty,
         })),
         paymentMethod: payment,
+        promoCode: promoApplied ? 'HOLA10' : undefined,
       });
       clear();
       setOrder({
@@ -337,16 +355,61 @@ export default function Checkout() {
                 ))}
               </ul>
 
-              <dl className="mt-6 space-y-2 border-t border-white/15 pt-5 text-sm font-semibold text-cream/80">
+              {/* Cupón promocional (marketing) */}
+              <div className="mt-6 border-t border-white/15 pt-5">
+                {promoApplied ? (
+                  <p className="flex items-center justify-between rounded-2xl bg-gold/15 px-4 py-3 text-sm font-bold text-gold-light ring-1 ring-gold/40">
+                    <span>Código HOLA10 aplicado (−10%)</span>
+                    <button
+                      type="button"
+                      onClick={() => { setPromoApplied(false); setPromoInput(''); }}
+                      className="min-h-9 rounded-full px-2 text-xs font-extrabold underline underline-offset-2 hover:text-cream"
+                    >
+                      Quitar
+                    </button>
+                  </p>
+                ) : (
+                  <>
+                    <div className="flex gap-2">
+                      <label htmlFor="co-promo" className="sr-only">Código promocional</label>
+                      <input
+                        id="co-promo"
+                        value={promoInput}
+                        onChange={(e) => { setPromoInput(e.target.value); setPromoError(''); }}
+                        placeholder="Código promocional (ej.: HOLA10)"
+                        className="min-h-12 min-w-0 flex-1 rounded-full bg-white/10 px-4 text-sm font-semibold uppercase text-cream ring-1 ring-white/20 placeholder:normal-case placeholder:text-cream/40 focus:ring-gold"
+                      />
+                      <button
+                        type="button"
+                        onClick={applyPromo}
+                        className="min-h-12 shrink-0 rounded-full bg-gold px-4 text-sm font-extrabold text-forest-950 transition hover:bg-gold-light active:scale-95"
+                      >
+                        Aplicar
+                      </button>
+                    </div>
+                    {promoError && (
+                      <p role="alert" className="mt-2 text-xs font-bold text-red-300">{promoError}</p>
+                    )}
+                  </>
+                )}
+              </div>
+
+              <dl className="mt-5 space-y-2 border-t border-white/15 pt-5 text-sm font-semibold text-cream/80">
                 <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatCOP(subtotal)}</dd></div>
+                {discount > 0 && (
+                  <div className="flex justify-between text-gold-light">
+                    <dt>Descuento HOLA10 (−10%)</dt>
+                    <dd>−{formatCOP(discount)}</dd>
+                  </div>
+                )}
                 <div className="flex justify-between"><dt>Envío</dt><dd>{shippingCost === 0 ? 'Gratis' : formatCOP(shippingCost)}</dd></div>
                 <div className="flex justify-between"><dt>Impuestos</dt><dd>Incluidos</dd></div>
                 <div className="flex justify-between pt-1 text-lg font-extrabold text-cream"><dt>Total (ejemplo)</dt><dd>{formatCOP(total)}</dd></div>
               </dl>
               <p className="mt-1 text-[11px] text-cream/50">
-                {subtotal >= shipping.freeAbove
+                {discountedSubtotal >= shipping.freeAbove
                   ? 'Tienes envío gratis en este pedido.'
-                  : `Te faltan ${formatCOP(shipping.freeAbove - subtotal)} para envío gratis.`}
+                  : `Te faltan ${formatCOP(shipping.freeAbove - discountedSubtotal)} para envío gratis.`}
               </p>
 
               <button

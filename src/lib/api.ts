@@ -31,6 +31,7 @@ export interface CreateOrderResponse {
   order: {
     number: string;
     subtotal: number;
+    discount: number;
     shipping: number;
     total: number;
     status: string;
@@ -75,6 +76,7 @@ export function createOrder(payload: {
   customer: OrderCustomer;
   items: OrderItemPayload[];
   paymentMethod: string;
+  promoCode?: string;
 }): Promise<CreateOrderResponse> {
   return request<CreateOrderResponse>('/api/orders', {
     method: 'POST',
@@ -89,6 +91,19 @@ export function sendContact(payload: {
   message: string;
 }): Promise<{ ok: boolean; id: number }> {
   return request('/api/contact', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+export function sendNewsletter(email: string): Promise<{
+  ok: boolean;
+  id: number;
+  alreadySubscribed: boolean;
+  promoCode: string;
+  discountRate: number;
+}> {
+  return request('/api/newsletter', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
 }
 
 export function sendChat(sessionId: string, message: string): Promise<ChatResponse> {

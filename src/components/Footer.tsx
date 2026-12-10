@@ -85,6 +85,14 @@ export default function Footer() {
         <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 py-6 text-center text-xs text-cream/55 sm:px-6 md:flex-row md:text-left lg:px-10">
           <p>© {new Date().getFullYear()} Amasee · Garzón, Huila, Colombia. Proyecto demostrativo de portafolio.</p>
           <p>Precios, testimonios y datos de contacto son ejemplos ficticios.</p>
+          <p className="flex flex-wrap items-center justify-center gap-1.5" aria-label="Medios de pago aceptados en la demo: Nequi, tarjeta, Wompi y contraentrega, simulados">
+            <span className="font-bold text-cream/70">Paga con</span>
+            {['Nequi', 'Tarjeta', 'Wompi', 'Contraentrega'].map((m) => (
+              <span key={m} className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-extrabold text-cream/85 ring-1 ring-cream/15">
+                {m} (demo)
+              </span>
+            ))}
+          </p>
         </div>
       </div>
     </footer>

@@ -2,10 +2,12 @@ import { useEffect } from 'react';
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react';
 import { formatCOP, shipping } from '../config/site';
 import { useCart } from '../context/CartContext';
+import { products } from '../data/products';
 import { navigate, routes } from '../lib/router';
 
 export default function CartDrawer() {
-  const { items, isOpen, setOpen, updateQty, removeItem, subtotal, count } = useCart();
+  const { items, isOpen, setOpen, updateQty, removeItem, subtotal, count, addItem } = useCart();
+  const suggestion = products.find((p) => !items.some((i) => i.productId === p.id));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -120,6 +122,35 @@ export default function CartDrawer() {
 
         {items.length > 0 && (
           <footer className="border-t border-sanddark/40 bg-white px-5 py-4">
+            {suggestion && (
+              <div className="mb-4 flex items-center gap-3 rounded-2xl bg-cream p-3 ring-1 ring-sanddark/40">
+                <img src={suggestion.images[0].src} alt={suggestion.images[0].alt} className="h-12 w-12 shrink-0 rounded-xl object-cover" loading="lazy" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-extrabold text-forest-900">{suggestion.name}</p>
+                  <p className="text-xs font-semibold text-cocoa-500">
+                    {formatCOP(suggestion.presentations[0].price)} · 250 g (ejemplo)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    addItem({
+                      productId: suggestion.id,
+                      name: suggestion.name,
+                      image: suggestion.images[0].src,
+                      presentation: '250 g',
+                      grind: 'Grano entero',
+                      price: suggestion.presentations[0].price,
+                      qty: 1,
+                    })
+                  }
+                  className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full bg-forest-900 px-3.5 text-xs font-extrabold text-cream transition hover:bg-terracotta active:scale-95"
+                  aria-label={`Agregar ${suggestion.name} al carrito`}
+                >
+                  <Plus size={14} aria-hidden /> Agregar
+                </button>
+              </div>
+            )}
             <dl className="space-y-1.5 text-sm font-semibold text-cocoa-700">
               <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatCOP(subtotal)}</dd></div>
               <div className="flex justify-between"><dt>Envío</dt><dd>{shippingCost === 0 ? 'Gratis' : formatCOP(shippingCost)}</dd></div>

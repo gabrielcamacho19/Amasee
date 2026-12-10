@@ -10,7 +10,7 @@ import {
   Snowflake,
   Truck,
 } from 'lucide-react';
-import ProductCard, { IntensityDots } from '../components/ProductCard';
+import ProductCard, { IntensityDots, RatingStars } from '../components/ProductCard';
 import Reveal from '../components/Reveal';
 import { formatCOP } from '../config/site';
 import { useCart } from '../context/CartContext';
@@ -146,7 +146,8 @@ export default function ProductDetail({ id }: { id: string }) {
                 ))}
               </div>
 
-              <div className="mt-4">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <RatingStars productId={product.id} />
                 <IntensityDots level={product.intensity} label={`Intensidad ${product.intensityLabel}`} />
               </div>
 
@@ -244,8 +245,12 @@ export default function ProductDetail({ id }: { id: string }) {
                 >
                   <ShoppingBag size={20} aria-hidden /> Agregar al carrito
                 </button>
-                <p className="mt-3 text-center text-xs font-semibold text-cocoa-500">
-                  Pago simulado · Sin cobros reales en esta demo
+                <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-xs font-semibold text-cocoa-500">
+                  <span>Pago simulado · Sin cobros reales</span>
+                  <span aria-hidden>·</span>
+                  <span>Envío 2–5 días hábiles (ejemplo)</span>
+                  <span aria-hidden>·</span>
+                  <span>Origen trazable Garzón, Huila</span>
                 </p>
               </div>
             </Reveal>

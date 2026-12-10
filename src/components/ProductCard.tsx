@@ -1,7 +1,7 @@
-import { ArrowUpRight, Plus } from 'lucide-react';
+import { ArrowUpRight, Plus, Star } from 'lucide-react';
 import { formatCOP } from '../config/site';
 import { useCart } from '../context/CartContext';
-import type { Product } from '../data/products';
+import { productRatings, type Product } from '../data/products';
 import { navigate, routes } from '../lib/router';
 
 export function IntensityDots({ level, label }: { level: number; label?: string }) {
@@ -24,6 +24,24 @@ export function IntensityDots({ level, label }: { level: number; label?: string 
  * desde la imagen y quick-add (+) siempre visible para táctil.
  * Al agregar, la miniatura "vuela" al carrito (ver FlyLayer).
  */
+export function RatingStars({ productId, className = '' }: { productId: string; className?: string }) {
+  const data = productRatings[productId];
+  if (!data) return null;
+  return (
+    <span className={`inline-flex items-center gap-1.5 ${className}`} aria-label={`Calificación ${data.rating} de 5 con ${data.reviews} reseñas (ejemplo)`}>
+      <span className="flex gap-0.5" aria-hidden>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <Star key={n} size={13} className={n <= Math.round(data.rating) ? 'fill-gold text-gold' : 'text-sanddark'} aria-hidden />
+        ))}
+      </span>
+      <span className="text-xs font-extrabold text-forest-900">{data.rating.toFixed(1)}</span>
+      <span className="text-[11px] font-semibold text-cocoa-500">({data.reviews} ej.)</span>
+    </span>
+  );
+}
+
+const LOW_STOCK = new Set(['seleccion-finca', 'madrugada-andina']);
+
 export default function ProductCard({ product, large = false }: { product: Product; large?: boolean }) {
   const { addItem } = useCart();
   const base = product.presentations[0];
@@ -105,7 +123,8 @@ export default function ProductCard({ product, large = false }: { product: Produ
           />
         </button>
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-cocoa-700/90">{product.description}</p>
-        <div className="mt-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <RatingStars productId={product.id} />
           <IntensityDots level={product.intensity} label={product.intensityLabel} />
         </div>
 
@@ -113,6 +132,12 @@ export default function ProductCard({ product, large = false }: { product: Produ
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wider text-cocoa-500">250 g · ejemplo</p>
             <p className="font-display text-2xl font-bold text-forest-900">{formatCOP(base.price)}</p>
+            {LOW_STOCK.has(product.id) && (
+              <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-extrabold text-terracotta">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-terracotta" aria-hidden />
+                Últimas bolsas de la cosecha (ejemplo)
+              </p>
+            )}
           </div>
           <button
             type="button"
