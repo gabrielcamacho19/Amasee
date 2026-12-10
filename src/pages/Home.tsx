@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { BeanField, SteamRiser } from '../components/CoffeeFx';
+import { BeanField, PourDivider, SteamRiser } from '../components/CoffeeFx';
 import CountUp from '../components/CountUp';
 import FlavorQuiz from '../components/FlavorQuiz';
 import ProductCard from '../components/ProductCard';
@@ -328,6 +328,30 @@ export default function Home() {
     return () => ctx.revert();
   }, [reduced]);
 
+  // Parallax sutil del hero con el mouse (solo escritorio con puntero fino)
+  useEffect(() => {
+    if (reduced || !mainRef.current) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const hero = mainRef.current.querySelector('.hero-section') as HTMLElement | null;
+    const wrap = mainRef.current.querySelector('.hero-img-wrap') as HTMLElement | null;
+    if (!hero || !wrap) return;
+    const xTo = gsap.quickTo(wrap, 'x', { duration: 0.9, ease: 'power3.out' });
+    const yTo = gsap.quickTo(wrap, 'y', { duration: 0.9, ease: 'power3.out' });
+    const onMove = (e: MouseEvent) => {
+      const r = hero.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      xTo(nx * 14);
+      yTo(ny * 10);
+    };
+    hero.addEventListener('mousemove', onMove);
+    return () => {
+      hero.removeEventListener('mousemove', onMove);
+      gsap.killTweensOf(wrap);
+      gsap.set(wrap, { x: 0, y: 0 });
+    };
+  }, [reduced]);
+
   const gridClasses = [
     'lg:col-span-5',
     'lg:col-span-4 lg:mt-16',
@@ -405,7 +429,7 @@ export default function Home() {
               <img
                 src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1400&q=80"
                 alt="Granos de café tostado junto a una taza de café de Garzón, Huila"
-                className="hero-img aspect-[4/5] w-full scale-110 object-cover lg:aspect-[3/4]"
+                className="hero-img aspect-[16/10] w-full scale-110 object-cover lg:aspect-[3/4]"
               />
               <SteamRiser className="absolute bottom-10 left-[38%] -translate-x-1/2" count={4} />
             </div>
@@ -482,6 +506,9 @@ export default function Home() {
       </section>
 
       {/* ── QUIZ: ENCUENTRA TU CAFÉ ─────────────────────────── */}
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10" aria-hidden>
+        <PourDivider />
+      </div>
       <FlavorQuiz />
 
       {/* ── EL RITUAL DEL CAFÉ (GSAP pinned, carga diferida) ── */}
@@ -499,6 +526,10 @@ export default function Home() {
       >
         <RealisticRitual />
       </Suspense>
+
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10" aria-hidden>
+        <PourDivider />
+      </div>
 
       {/* ── POR QUÉ AMASEE (filas editoriales numeradas) ───── */}
       <section className="relative mx-auto max-w-[1440px] overflow-hidden px-4 py-20 sm:px-6 lg:px-10 lg:py-28" aria-labelledby="porque-title">
@@ -574,7 +605,7 @@ export default function Home() {
                       src={s.img}
                       alt={s.alt}
                       loading="lazy"
-                      className="hidden h-28 w-24 shrink-0 rounded-b-2xl rounded-t-full object-cover shadow-card transition-transform duration-700 group-hover:scale-105 sm:block lg:h-36 lg:w-28"
+                      className="clip-reveal-img hidden h-28 w-24 shrink-0 rounded-b-2xl rounded-t-full object-cover shadow-card transition-transform duration-700 group-hover:scale-105 sm:block lg:h-36 lg:w-28"
                     />
                   </div>
                 </li>
@@ -606,7 +637,7 @@ export default function Home() {
                 src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1400&q=80"
                 alt="Montañas verdes y valles cafeteros de altura en Colombia"
                 loading="lazy"
-                className="story-parallax aspect-[4/5] w-full scale-[1.15] object-cover sm:aspect-[3/3.4]"
+                className="story-parallax clip-reveal-img aspect-[4/5] w-full scale-[1.15] object-cover sm:aspect-[3/3.4]"
               />
               <SteamRiser className="absolute bottom-10 left-1/2 -translate-x-1/2" count={4} />
             </div>
@@ -915,6 +946,7 @@ export default function Home() {
       <section className="px-4 pb-20 sm:px-6 lg:px-10 lg:pb-28" aria-labelledby="cta-title">
         <Reveal>
           <div className="grain relative mx-auto max-w-[1440px] overflow-hidden rounded-[2.5rem] bg-forest-950">
+            <SteamRiser className="absolute bottom-12 right-12 z-10 hidden lg:flex" count={4} />
             <img
               src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1800&q=80"
               alt=""

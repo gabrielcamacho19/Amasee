@@ -50,7 +50,13 @@ export default function CursorFollower() {
     <div
       ref={ref}
       aria-hidden
-      className="pointer-events-none fixed left-0 top-0 z-[85] hidden h-8 w-8 rounded-full border-2 border-gold/80 mix-blend-difference md:block"
-    />
+      className="pointer-events-none fixed left-0 top-0 z-[85] hidden md:block"
+    >
+      {/* Grano de café que sigue al cursor (el cursor nativo se mantiene visible) */}
+      <span className="relative block h-8 w-6 rotate-[35deg] rounded-[50%] bg-gradient-to-br from-[#96683C] via-[#5C3A21] to-[#2E1A0E] shadow-[0_4px_14px_rgba(46,29,18,0.45)]">
+        <span className="absolute bottom-1 left-1/2 top-1 w-[2px] -translate-x-1/2 rounded-full bg-cream/70 blur-[0.5px]" />
+        <span className="absolute left-[18%] top-[16%] h-2 w-1.5 rounded-full bg-white/50 blur-[1px]" />
+      </span>
+    </div>
   );
 }

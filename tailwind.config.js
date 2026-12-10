@@ -68,6 +68,7 @@ export default {
           '0%,100%': { transform: 'translateY(0) rotate(0deg)' },
           '50%': { transform: 'translateY(-12px) rotate(10deg)' },
         },
+        dashFlow: { to: { strokeDashoffset: -36 } },
       },
       animation: {
         floaty: 'floaty 6s ease-in-out infinite',
@@ -79,6 +80,7 @@ export default {
         preloadLetter: 'preloadLetter .7s cubic-bezier(.22,1,.36,1) both',
         preloadLine: 'preloadLine 1s cubic-bezier(.22,1,.36,1) .25s both',
         beanFloat: 'beanFloat 7s ease-in-out infinite',
+        dashFlow: 'dashFlow 2.4s linear infinite',
       },
     },
   },

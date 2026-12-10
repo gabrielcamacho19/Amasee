@@ -90,6 +90,10 @@ export default function ProductCard({ product, large = false }: { product: Produ
             large ? 'aspect-[4/3] lg:aspect-[16/10]' : 'aspect-[4/5]'
           }`}
         />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full"
+        />
         {(product.badge || product.isNew) && (
           <span className="absolute left-4 top-5 rounded-full bg-cream/95 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-forest-900 shadow-sm">
             {product.badge ?? 'Nuevo'}

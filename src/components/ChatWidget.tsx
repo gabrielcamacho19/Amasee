@@ -175,7 +175,7 @@ export default function ChatWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? 'Cerrar chat de ayuda' : 'Abrir chat de ayuda'}
-        className="fixed bottom-5 right-5 z-[45] grid h-14 w-14 place-items-center rounded-full bg-forest-900 text-cream shadow-lift ring-1 ring-gold/50 transition hover:bg-terracotta active:scale-95"
+        className="fixed bottom-5 right-5 z-[45] grid h-12 w-12 place-items-center rounded-full bg-forest-900 text-cream shadow-lift ring-1 ring-gold/50 transition hover:bg-terracotta active:scale-95"
       >
         {open ? <X size={24} aria-hidden /> : <MessageCircle size={24} aria-hidden />}
         {!open && (

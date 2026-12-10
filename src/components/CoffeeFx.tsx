@@ -84,6 +84,30 @@ export function BeanField({
   );
 }
 
+/** Divisor con un chorro ondulado que fluye (dash animado): separa secciones con un guiño al vertido. */
+export function PourDivider({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 1200 24"
+      preserveAspectRatio="none"
+      aria-hidden
+      className={`h-5 w-full ${className}`}
+    >
+      <path
+        d="M0 12 C150 2 300 22 450 12 C600 2 750 22 900 12 C1050 2 1150 18 1200 12"
+        fill="none"
+        stroke="#C08A3E"
+        strokeWidth="2"
+        strokeDasharray="8 10"
+        strokeLinecap="round"
+        opacity="0.65"
+        className="animate-dashFlow"
+      />
+      <circle cx="600" cy="12" r="3.5" fill="#C2622B" opacity="0.8" />
+    </svg>
+  );
+}
+
 /** Columnas de vapor ascendiendo (úsalo dentro de un contenedor `relative`). */
 export function SteamRiser({
   count = 3,

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  Coffee,
   Minus,
   Package,
   Plus,
@@ -11,6 +12,7 @@ import {
   Truck,
 } from 'lucide-react';
 import ProductCard, { IntensityDots, RatingStars } from '../components/ProductCard';
+import { SteamRiser } from '../components/CoffeeFx';
 import Reveal from '../components/Reveal';
 import { formatCOP } from '../config/site';
 import { useCart } from '../context/CartContext';
@@ -89,6 +91,7 @@ export default function ProductDetail({ id }: { id: string }) {
                 alt={product.images[imageIndex].alt}
                 className="aspect-[4/3] w-full object-cover animate-fadeUp"
               />
+              <SteamRiser className="absolute bottom-6 right-8" count={3} />
               {product.badge && (
                 <span className="absolute left-5 top-5 rounded-full bg-gold px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-forest-950 shadow">
                   {product.badge}
@@ -200,7 +203,10 @@ export default function ProductDetail({ id }: { id: string }) {
                             : 'bg-white text-forest-900 ring-sanddark/40 hover:ring-gold'
                         }`}
                       >
-                        {g}
+                        <span className="inline-flex items-center gap-1.5">
+                          {grind === g && <Coffee size={14} aria-hidden />}
+                          {g}
+                        </span>
                       </button>
                     ))}
                   </div>

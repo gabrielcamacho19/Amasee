@@ -122,7 +122,7 @@ export default function FlavorQuiz() {
 
           <div>
             {result ? (
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-center" role="status">
+              <div className="flex animate-fadeUp flex-col gap-5 sm:flex-row sm:items-center" role="status">
                 <img
                   src={result.images[0].src}
                   alt={result.images[0].alt}
