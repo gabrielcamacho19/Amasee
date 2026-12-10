@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import Reveal from '../components/Reveal';
 import { site, whatsappLink } from '../config/site';
+import { sendContact } from '../lib/api';
 
 interface FormState {
   name: string;
@@ -36,13 +37,15 @@ export default function Contact() {
   const [form, setForm] = useState<FormState>(initial);
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState(false);
+  const [savedId, setSavedId] = useState<number | null>(null);
+  const [sending, setSending] = useState(false);
 
   const set = (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((f) => ({ ...f, [key]: e.target.value }));
     setErrors((err) => ({ ...err, [key]: undefined }));
   };
 
-  const submit = (ev: FormEvent) => {
+  const submit = async (ev: FormEvent) => {
     ev.preventDefault();
     const errs = validate(form);
     setErrors(errs);
@@ -50,7 +53,17 @@ export default function Contact() {
       document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
       return;
     }
-    setSent(true);
+    setSending(true);
+    try {
+      const res = await sendContact({ ...form });
+      setSavedId(res.id);
+    } catch {
+      // Respaldo local (demo sin servidor): el mensaje se confirma solo en pantalla.
+      setSavedId(null);
+    } finally {
+      setSending(false);
+      setSent(true);
+    }
   };
 
   const inputClass = (invalid?: string) =>
@@ -86,12 +99,23 @@ export default function Contact() {
               <CheckCircle2 size={56} className="mx-auto text-gold" aria-hidden />
               <h2 className="mt-5 font-display text-3xl font-semibold">¡Mensaje listo, {form.name.split(' ')[0]}!</h2>
               <p className="mx-auto mt-3 max-w-md text-cream/80">
-                En una tienda real lo recibirías en <span className="font-bold text-gold-light">{site.email}</span> y te
-                responderíamos a <span className="font-bold text-gold-light">{form.email}</span>. En esta demo no se envía nada.
+                {savedId !== null ? (
+                  <>
+                    Tu mensaje quedó guardado en el servidor (registro{' '}
+                    <span className="font-bold text-gold-light">#{savedId}</span>) y te responderemos a{' '}
+                    <span className="font-bold text-gold-light">{form.email}</span>.
+                  </>
+                ) : (
+                  <>
+                    En una tienda real lo recibirías en <span className="font-bold text-gold-light">{site.email}</span> y te
+                    responderíamos a <span className="font-bold text-gold-light">{form.email}</span>. El servidor no estaba
+                    disponible, así que esta confirmación es solo local (respaldo de demo).
+                  </>
+                )}
               </p>
               <button
                 type="button"
-                onClick={() => { setForm(initial); setSent(false); }}
+                onClick={() => { setForm(initial); setSent(false); setSavedId(null); }}
                 className="mt-7 inline-flex min-h-12 items-center rounded-full bg-gold px-6 text-sm font-extrabold text-forest-950 shadow transition hover:bg-gold-light active:scale-95"
               >
                 Enviar otro mensaje
@@ -124,12 +148,13 @@ export default function Contact() {
               </div>
               <button
                 type="submit"
-                className="mt-6 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-terracotta py-3.5 text-base font-extrabold text-white shadow-soft transition hover:bg-cocoa-700 active:scale-[0.98]"
+                disabled={sending}
+                className="mt-6 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-terracotta py-3.5 text-base font-extrabold text-white shadow-soft transition hover:bg-cocoa-700 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
               >
-                <Send size={18} aria-hidden /> Enviar mensaje
+                <Send size={18} aria-hidden /> {sending ? 'Enviando…' : 'Enviar mensaje'}
               </button>
               <p className="mt-3 text-center text-xs font-semibold text-cocoa-500">
-                Formulario demostrativo: no se envían datos a ningún servidor.
+                Tu mensaje se guarda en la base de datos del servidor local (demo). Sin servidor, se confirma solo en pantalla.
               </p>
             </form>
           )}

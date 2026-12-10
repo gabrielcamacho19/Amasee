@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import Reveal from '../components/Reveal';
 import { formatCOP, shipping } from '../config/site';
+import { createOrder } from '../lib/api';
 import { useCart } from '../context/CartContext';
 import { navigate, routes } from '../lib/router';
 
@@ -59,7 +60,15 @@ export default function Checkout() {
   const [form, setForm] = useState<FormState>(initialForm);
   const [errors, setErrors] = useState<Errors>({});
   const [payment, setPayment] = useState<string>('nequi');
-  const [order, setOrder] = useState<{ number: string; total: number; email: string } | null>(null);
+  const [order, setOrder] = useState<{
+    number: string;
+    total: number;
+    email: string;
+    checkoutUrl?: string | null;
+    simulated?: boolean;
+    pending?: boolean;
+    localFallback?: boolean;
+  } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const shippingCost = subtotal === 0 || subtotal >= shipping.freeAbove ? 0 : shipping.cost;
@@ -76,7 +85,7 @@ export default function Checkout() {
     setErrors((err) => ({ ...err, [key]: undefined }));
   };
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const errs = validate(form);
     setErrors(errs);
@@ -85,14 +94,36 @@ export default function Checkout() {
       return;
     }
     setSubmitting(true);
-    // Pago 100 % simulado: generamos un número de orden de ejemplo.
-    setTimeout(() => {
-      const number = `AMA-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      setOrder({ number, total, email: form.email });
+    try {
+      // Orden real en el backend: el servidor recalcula precios y crea el pago.
+      const res = await createOrder({
+        customer: { ...form },
+        items: items.map((i) => ({
+          productId: i.productId,
+          presentation: i.presentation,
+          grind: i.grind,
+          qty: i.qty,
+        })),
+        paymentMethod: payment,
+      });
       clear();
+      setOrder({
+        number: res.order.number,
+        total: res.order.total,
+        email: form.email,
+        checkoutUrl: res.payment.checkoutUrl,
+        simulated: res.payment.simulated,
+        pending: res.payment.status !== 'approved',
+      });
+    } catch {
+      // Respaldo local (demo sin servidor): orden simulada solo en este navegador.
+      const number = `AMA-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      clear();
+      setOrder({ number, total, email: form.email, simulated: true, localFallback: true });
+    } finally {
       setSubmitting(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 900);
+    }
   };
 
   const inputClass = (invalid?: string) =>
@@ -136,7 +167,9 @@ export default function Checkout() {
           <span className="mx-auto grid h-24 w-24 place-items-center rounded-full bg-forest-900 text-gold shadow-lift">
             <CheckCircle2 size={52} aria-hidden />
           </span>
-          <h1 className="mt-6 font-display text-4xl font-semibold text-forest-900 sm:text-5xl">¡Pedido confirmado!</h1>
+          <h1 className="mt-6 font-display text-4xl font-semibold text-forest-900 sm:text-5xl">
+            {order.pending ? '¡Pedido creado!' : '¡Pedido confirmado!'}
+          </h1>
           <p className="mx-auto mt-4 max-w-lg leading-relaxed text-cocoa-700">
             Gracias por tu compra de ejemplo. Tu orden es{' '}
             <span className="font-extrabold text-forest-900">{order.number}</span> por{' '}
@@ -145,7 +178,26 @@ export default function Checkout() {
             <span className="font-extrabold text-forest-900">{order.email}</span>.
           </p>
           <div className="mx-auto mt-6 max-w-md rounded-2xl bg-cream p-4 text-sm font-semibold text-cocoa-700 ring-1 ring-sanddark/30">
-            Pago simulado — no se realizó ningún cobro. Este número de orden es demostrativo.
+            {order.checkoutUrl ? (
+              <>
+                <p>Tu pago está pendiente en la pasarela. Completa el checkout seguro para confirmar la orden.</p>
+                <a
+                  href={order.checkoutUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-flex min-h-12 items-center rounded-full bg-forest-900 px-6 text-sm font-extrabold text-cream transition hover:bg-terracotta active:scale-95"
+                >
+                  Continuar al pago seguro
+                </a>
+              </>
+            ) : order.localFallback ? (
+              <p>
+                Pago simulado — no se realizó ningún cobro. El servidor no estaba disponible, así
+                que esta orden quedó solo en tu navegador (modo local de respaldo).
+              </p>
+            ) : (
+              <p>Pago simulado — no se realizó ningún cobro. Este número de orden es demostrativo.</p>
+            )}
           </div>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <button

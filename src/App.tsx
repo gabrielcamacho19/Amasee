@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import { ArrowLeft, Coffee } from 'lucide-react';
 import CartDrawer from './components/CartDrawer';
+import ChatWidget from './components/ChatWidget';
 import CursorFollower from './components/CursorFollower';
 import FlyLayer from './components/FlyLayer';
 import Footer from './components/Footer';
@@ -128,6 +129,7 @@ export default function App() {
         </div>
         <Footer />
         <CartDrawer />
+        <ChatWidget />
       </div>
     </CartProvider>
   );
