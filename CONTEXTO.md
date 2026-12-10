@@ -427,6 +427,13 @@ tienda; medios de pago de confianza en footer/club; y **Club Amasee** con captur
 **HOLA10 (−10%)**, aplicado en el checkout del front y **validado/recalculado en el servidor** al crear
 la orden (columna `orders.discount`; envío gratis según subtotal ya descontado). JSON-LD
 Organization/WebSite en `index.html` para SEO. Todo lo promocional va etiquetado como ejemplo.
+Efectos ambientales de café en toda la web (vapor ascendente en hero/tarjetas/pack/historia/footer y
+granos flotantes en secciones, vía `src/components/CoffeeFx.tsx`) y toggle **«Efectos»** en la navbar:
+fuerza el movimiento completo aunque el SO pida reducido (o lo apaga), persistido en
+`localStorage` (`amasee-motion-pref`, aplicado en `main.tsx` antes del primer render y respetado por
+`prefersReducedMotion()`/Lenis). Integración Lenis↔GSAP oficial en `App.tsx` (ticker de GSAP impulsa a
+Lenis + `ScrollTrigger.update` en scroll, carga dinámica) para que el pin del ritual no se desincronice
+del scroll suave.
 
 **Ejecución:** `npm run dev:full` (front+API con watch vía `scripts/dev-full.mjs`), `npm run dev:api`
 (solo API), `npm run start:api` (API). Variables en `.env.example` (raíz): `PORT`, `FRONTEND_ORIGIN`,
