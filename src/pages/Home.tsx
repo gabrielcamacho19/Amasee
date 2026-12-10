@@ -106,6 +106,16 @@ const processSteps = [
   },
 ];
 
+/** Dato destacado por etapa del proceso (ejemplos de la demo). */
+const processMeta = [
+  '1.700 m s. n. m. aprox.',
+  'Solo cerezas maduras',
+  'Fermentación controlada',
+  'Humedad 10–12% aprox.',
+  'Lotes de 12 kg',
+  'Cosecha y fecha de tueste',
+];
+
 const testimonials = [
   {
     quote: 'El Origen Garzón huele a casa de los abuelos, pero con un nivel de cafetería. Desde que probé esta bolsa, no compro otra.',
@@ -323,6 +333,24 @@ export default function Home() {
           scrollTrigger: { trigger: '.story-parallax-wrap', start: 'top bottom', end: 'bottom top', scrub: true },
         },
       );
+
+      // Parallax suave por foto en el proceso (N.º 03)
+      gsap.utils.toArray<HTMLElement>('.process-img').forEach((img) => {
+        gsap.fromTo(
+          img,
+          { yPercent: -6 },
+          {
+            yPercent: 6,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: img.closest('.process-step') || img.parentElement,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          },
+        );
+      });
     }, mainRef);
 
     return () => ctx.revert();
@@ -577,41 +605,104 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── PROCESO (línea que se dibuja) ───────────────────── */}
-      <section id="proceso" className="scroll-mt-24 bg-cream py-20 lg:py-28" aria-labelledby="proceso-title">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+      {/* ── PROCESO N.º 03 (línea de tiempo editorial con foto) ── */}
+      <section
+        id="proceso"
+        className="relative scroll-mt-24 overflow-hidden bg-forest-950 py-20 text-cream lg:py-28"
+        aria-labelledby="proceso-title"
+      >
+        <BeanField className="text-gold/20" />
+        <span aria-hidden className="pointer-events-none absolute -top-32 right-0 h-96 w-96 rounded-full bg-gold/10 blur-3xl" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-40 left-0 h-[28rem] w-[28rem] rounded-full bg-terracotta/10 blur-3xl" />
+
+        <div className="relative mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
           <Reveal>
             <SectionLabel n="03">De la finca a tu taza</SectionLabel>
-            <h2 id="proceso-title" className="mt-4 max-w-3xl font-display text-5xl font-medium leading-[1.05] text-forest-950 sm:text-6xl">
-              Así nace cada bolsa <em className="italic text-terracotta">de Amasee</em>
-            </h2>
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
+              <h2 id="proceso-title" className="max-w-3xl font-display text-5xl font-medium leading-[1.05] text-cream sm:text-6xl">
+                Así nace cada bolsa <em className="italic text-gold-light">de Amasee</em>
+              </h2>
+              <p className="max-w-md leading-relaxed text-cream/70">
+                Seis momentos, un mismo compromiso: que sientas Garzón en cada sorbo. Baja y
+                acompaña el recorrido, de la montaña a tu cocina.
+              </p>
+            </div>
+            <PourDivider className="mt-9 opacity-80" />
           </Reveal>
 
-          <ol className="process-list relative mt-16 space-y-0 lg:max-w-3xl">
-            <span aria-hidden className="absolute bottom-2 left-[27px] top-2 w-px bg-forest-900/15" />
-            <span aria-hidden className="process-progress absolute bottom-2 left-[27px] top-2 w-px origin-top bg-gold" />
-            {processSteps.map((s, i) => (
-              <Reveal key={s.title} delay={Math.min(i, 3) * 60}>
-                <li className="group relative flex gap-6 py-7 sm:gap-10">
-                  <span className="relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-full bg-bone font-display text-lg font-semibold text-forest-900 ring-1 ring-forest-900/20 transition-colors group-hover:bg-forest-900 group-hover:text-gold-light">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <div className="flex flex-1 items-start justify-between gap-4 border-b border-forest-900/10 pb-7">
-                    <div>
-                      <h3 className="font-display text-2xl font-medium text-forest-950 sm:text-3xl">{s.title}</h3>
-                      <p className="mt-2 max-w-xl leading-relaxed text-cocoa-700">{s.text}</p>
+          <ol className="process-list relative mt-10 lg:mt-16">
+            <span aria-hidden className="absolute bottom-4 left-1/2 top-4 hidden w-px -translate-x-1/2 bg-white/15 lg:block" />
+            <span
+              aria-hidden
+              className="process-progress absolute bottom-4 left-1/2 top-4 hidden w-[2px] origin-top -translate-x-1/2 scale-y-0 bg-gold lg:block"
+            />
+            {processSteps.map((s, i) => {
+              const even = i % 2 === 0;
+              const num = String(i + 1).padStart(2, '0');
+              return (
+                <Reveal key={s.title} delay={80}>
+                  <li className="process-step group relative py-8 lg:py-12">
+                    {/* Nodo central en escritorio */}
+                    <span
+                      aria-hidden
+                      className="absolute left-1/2 top-12 z-10 hidden h-14 w-14 -translate-x-1/2 place-items-center rounded-full bg-forest-800 font-display text-lg font-semibold text-gold-light ring-1 ring-gold/60 transition-colors duration-300 group-hover:bg-gold group-hover:text-forest-950 lg:grid"
+                    >
+                      {num}
+                    </span>
+
+                    <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-24">
+                      {/* Fotografía de la etapa */}
+                      <div className={even ? 'lg:col-start-1' : 'lg:col-start-2 lg:row-start-1'}>
+                        <div className="relative aspect-[16/10] overflow-hidden rounded-b-[1.75rem] rounded-t-[7rem] shadow-lift ring-1 ring-cream/15 lg:aspect-[4/3]">
+                          <img
+                            src={s.img}
+                            alt={s.alt}
+                            loading="lazy"
+                            className="process-img clip-reveal-img absolute inset-0 h-full w-full scale-[1.18] object-cover transition-transform duration-700 group-hover:scale-[1.24]"
+                          />
+                          {i >= 4 && (
+                            <SteamRiser className="absolute bottom-5 left-1/2 -translate-x-1/2" count={3} />
+                          )}
+                          <span
+                            aria-hidden
+                            className="absolute left-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-gold font-display text-base font-bold text-forest-950 shadow lg:hidden"
+                          >
+                            {num}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Texto de la etapa */}
+                      <div className={`relative ${even ? 'lg:col-start-2' : 'lg:col-start-1 lg:row-start-1 lg:text-right'}`}>
+                        <span
+                          aria-hidden
+                          className={`pointer-events-none absolute -top-12 select-none font-display text-[6rem] leading-none text-transparent sm:text-[7.5rem] lg:-top-16 ${even ? 'right-0' : 'left-0'}`}
+                          style={{ WebkitTextStroke: '1.5px rgba(217,168,92,0.35)' }}
+                        >
+                          {num}
+                        </span>
+                        <div className="relative">
+                          <h3 className="font-display text-3xl font-medium text-cream sm:text-4xl">{s.title}</h3>
+                          <p className={`mt-3 max-w-md leading-relaxed text-cream/75 ${even ? '' : 'lg:ml-auto'}`}>
+                            {s.text}
+                          </p>
+                          <p className={`mt-5 ${even ? '' : 'lg:text-right'}`}>
+                            <span className="inline-flex rounded-full bg-gold/15 px-4 py-1.5 text-xs font-extrabold text-gold-light ring-1 ring-gold/40">
+                              {processMeta[i]}
+                            </span>
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                    <img
-                      src={s.img}
-                      alt={s.alt}
-                      loading="lazy"
-                      className="clip-reveal-img hidden h-28 w-24 shrink-0 rounded-b-2xl rounded-t-full object-cover shadow-card transition-transform duration-700 group-hover:scale-105 sm:block lg:h-36 lg:w-28"
-                    />
-                  </div>
-                </li>
-              </Reveal>
-            ))}
+                  </li>
+                </Reveal>
+              );
+            })}
           </ol>
+
+          <p className="mt-10 text-center text-[11px] font-semibold text-cream/45">
+            Alturas, tiempos y datos de proceso: ejemplos demostrativos de esta demo.
+          </p>
         </div>
       </section>
 
